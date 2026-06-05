@@ -1,0 +1,1750 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>数据集详情 - AI管理中台</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: #f5f7fa;
+            color: #333;
+        }
+
+        /* 顶部导航栏 */
+        .header {
+            background-color: #fff;
+            border-bottom: 1px solid #e8e8e8;
+            height: 56px;
+            display: flex;
+            align-items: center;
+            padding: 0 24px;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-right: 40px;
+            cursor: pointer;
+            transition: transform 0.2s ease;
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .logo:hover {
+            transform: scale(1.02);
+        }
+
+        .logo-icon {
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, #1677ff 0%, #0958d9 100%);
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: box-shadow 0.3s ease;
+        }
+
+        .logo:hover .logo-icon {
+            box-shadow: 0 4px 12px rgba(22, 119, 255, 0.3);
+        }
+
+        .logo-icon svg {
+            width: 20px;
+            height: 20px;
+            fill: white;
+        }
+
+        .logo-text {
+            font-size: 16px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .nav-menu {
+            display: flex;
+            gap: 8px;
+            flex: 1;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 16px;
+            color: #666;
+            font-size: 14px;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .nav-item:hover {
+            color: #1677ff;
+            background-color: #f0f5ff;
+            transform: translateY(-1px);
+        }
+
+        .nav-item.active {
+            color: #1677ff;
+            background-color: #e6f4ff;
+            font-weight: 500;
+        }
+
+        .nav-item svg {
+            width: 16px;
+            height: 16px;
+            transition: transform 0.2s ease;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #666;
+            font-size: 14px;
+            cursor: pointer;
+            padding: 6px 10px;
+            border-radius: 6px;
+            transition: all 0.2s ease;
+        }
+
+        .user-info:hover {
+            background-color: #f5f5f5;
+            color: #1677ff;
+        }
+
+        /* 用户下拉菜单 */
+        .user-dropdown-trigger {
+            position: relative;
+        }
+
+        .dropdown-arrow {
+            transition: transform 0.2s ease;
+        }
+
+        .user-dropdown-trigger.active .dropdown-arrow {
+            transform: rotate(180deg);
+        }
+
+        .user-dropdown-menu {
+            position: absolute;
+            top: calc(100% + 8px);
+            right: 0;
+            min-width: 160px;
+            background: #fff;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            padding: 6px 0;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-8px);
+            transition: all 0.2s ease;
+            z-index: 1000;
+        }
+
+        .user-dropdown-trigger.active .user-dropdown-menu {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        .dropdown-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 16px;
+            font-size: 14px;
+            color: #333;
+            cursor: pointer;
+            transition: background 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .dropdown-item:hover {
+            background: #f5f7fa;
+            color: #1677ff;
+        }
+
+        .dropdown-divider {
+            height: 1px;
+            background: #e8e8e8;
+            margin: 6px 0;
+        }
+
+        .user-avatar {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #e6f4ff 0%, #bae0ff 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            color: #1677ff;
+            transition: all 0.3s ease;
+        }
+
+        /* 主内容区 */
+        .main-content {
+            margin-top: 56px;
+            padding: 24px;
+            max-width: 1200px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        /* 页面标题区 */
+        .page-header {
+            background: #fff;
+            border-radius: 8px;
+            padding: 24px;
+            margin-bottom: 16px;
+            animation: fadeIn 0.4s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            color: #666;
+            font-size: 14px;
+            cursor: pointer;
+            margin-bottom: 16px;
+            transition: color 0.2s ease;
+            text-decoration: none;
+        }
+
+        .back-btn:hover {
+            color: #1677ff;
+        }
+
+        .back-btn svg {
+            width: 16px;
+            height: 16px;
+        }
+
+        .header-top {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+        }
+
+        .header-info {
+            flex: 1;
+        }
+
+        .dataset-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .dataset-name {
+            font-size: 24px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .dataset-tag {
+            padding: 4px 12px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .tag-public {
+            background-color: #e6f4ff;
+            color: #1677ff;
+        }
+
+        .tag-private {
+            background-color: #f6ffed;
+            color: #52c41a;
+        }
+
+        .dataset-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .dataset-tag-item {
+            padding: 4px 12px;
+            background-color: #f5f5f5;
+            border-radius: 4px;
+            font-size: 12px;
+            color: #666;
+        }
+
+        .dataset-meta {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+            font-size: 13px;
+            color: #999;
+            flex-wrap: wrap;
+        }
+
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .meta-item svg {
+            width: 14px;
+            height: 14px;
+        }
+
+        /* 页签切换 */
+        .tab-section {
+            background: #fff;
+            border-radius: 8px;
+            margin-bottom: 16px;
+            animation: fadeIn 0.4s ease;
+            animation-delay: 0.1s;
+            animation-fill-mode: both;
+        }
+
+        .tab-header {
+            display: flex;
+            border-bottom: 1px solid #f0f0f0;
+            padding: 0 24px;
+        }
+
+        .tab-item {
+            padding: 14px 20px;
+            font-size: 14px;
+            color: #666;
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            transition: all 0.2s ease;
+            position: relative;
+        }
+
+        .tab-item:hover {
+            color: #1677ff;
+        }
+
+        .tab-item.active {
+            color: #1677ff;
+            border-bottom-color: #1677ff;
+            font-weight: 500;
+        }
+
+        .tab-content {
+            padding: 24px;
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        /* 内容区域 */
+        .content-section {
+            background: #fff;
+            border-radius: 8px;
+            padding: 24px;
+            margin-bottom: 16px;
+            animation: fadeIn 0.4s ease;
+            animation-delay: 0.1s;
+            animation-fill-mode: both;
+        }
+
+        .section-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        /* 简介内容 */
+        .intro-content {
+            font-size: 14px;
+            color: #666;
+            line-height: 1.8;
+        }
+
+        .intro-item {
+            margin-bottom: 20px;
+        }
+
+        .intro-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .intro-subtitle {
+            font-size: 14px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .intro-text {
+            font-size: 14px;
+            color: #666;
+            line-height: 1.8;
+        }
+
+        .intro-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .intro-list li {
+            position: relative;
+            padding-left: 16px;
+            margin-bottom: 8px;
+            line-height: 1.6;
+        }
+
+        .intro-list li::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 8px;
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #1677ff;
+        }
+
+        /* 表格区域 */
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+
+        .data-table th {
+            background: #fafafa;
+            padding: 12px 16px;
+            text-align: left;
+            font-weight: 500;
+            color: #333;
+            border-bottom: 1px solid #f0f0f0;
+            white-space: nowrap;
+        }
+
+        .data-table td {
+            padding: 12px 16px;
+            border-bottom: 1px solid #f0f0f0;
+            color: #666;
+        }
+
+        .data-table tr:nth-child(even) {
+            background: #fafafa;
+        }
+
+        .data-table tr:hover td {
+            background: #f0f5ff;
+        }
+
+        .data-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        /* 数据预览工具栏 */
+        .preview-toolbar {
+            display: flex;
+            justify-content: flex-end;
+            padding: 12px 16px;
+            background: #fff;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .preview-info {
+            font-size: 12px;
+            color: #999;
+        }
+
+        .preview-pagination {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 16px;
+            background: #fff;
+            border-top: 1px solid #f0f0f0;
+        }
+
+        /* 数据文件页签 */
+        .file-toolbar-bottom {
+            display: flex;
+            justify-content: flex-end;
+            padding: 16px 24px;
+            background: #fff;
+            border-top: 1px solid #f0f0f0;
+        }
+
+        .download-dataset-btn {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 16px;
+            background: #1677ff;
+            color: #fff;
+            border: none;
+            border-radius: 4px;
+            font-size: 13px;
+            cursor: pointer;
+            transition: background 0.2s ease;
+        }
+
+        .download-dataset-btn:hover {
+            background: #4096ff;
+        }
+
+        .download-dataset-btn svg {
+            width: 14px;
+            height: 14px;
+        }
+
+        .file-list-wrapper {
+            background: #fff;
+        }
+
+        .file-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+
+        .file-table th {
+            background: #fafafa;
+            padding: 12px 24px;
+            text-align: left;
+            font-weight: 500;
+            color: #333;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .file-table td {
+            padding: 12px 24px;
+            border-bottom: 1px solid #f0f0f0;
+            color: #666;
+        }
+
+        .file-table tr:hover td {
+            background: #f5f7fa;
+        }
+
+        .file-name-cell {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .file-icon {
+            width: 20px;
+            height: 20px;
+            color: #1677ff;
+        }
+
+        .file-icon.folder {
+            color: #faad14;
+        }
+
+        .file-name {
+            color: #1677ff;
+            cursor: pointer;
+        }
+
+        .file-name:hover {
+            text-decoration: underline;
+        }
+
+        .file-more {
+            display: flex;
+            justify-content: center;
+            padding: 16px;
+            background: #fff;
+            cursor: pointer;
+            transition: background 0.2s ease;
+        }
+
+        .file-more:hover {
+            background: #f5f7fa;
+        }
+
+        .file-more-text {
+            font-size: 13px;
+            color: #666;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .file-more-text::before {
+            content: '↓';
+            font-size: 12px;
+        }
+
+        /* 面包屑导航 */
+        .breadcrumb-nav {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            padding: 12px 24px;
+            background: #fff;
+            border-bottom: 1px solid #f0f0f0;
+            font-size: 13px;
+        }
+
+        .breadcrumb-item {
+            color: #1677ff;
+            cursor: pointer;
+            padding: 2px 6px;
+            border-radius: 4px;
+            transition: background 0.2s ease;
+        }
+
+        .breadcrumb-item:hover {
+            background: #f0f5ff;
+        }
+
+        .breadcrumb-separator {
+            color: #999;
+            margin: 0 2px;
+        }
+
+        .breadcrumb-item.current {
+            color: #333;
+            cursor: default;
+        }
+
+        .breadcrumb-item.current:hover {
+            background: transparent;
+        }
+
+        /* 文件操作按钮 */
+        .file-action-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 28px;
+            height: 28px;
+            border: none;
+            background: transparent;
+            border-radius: 4px;
+            cursor: pointer;
+            color: #999;
+            transition: all 0.2s ease;
+        }
+
+        .file-action-btn:hover {
+            background: #f0f5ff;
+            color: #1677ff;
+        }
+
+        .file-action-btn svg {
+            width: 16px;
+            height: 16px;
+        }
+
+        /* 确认弹窗 */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1001;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .modal-overlay.show {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal-content {
+            background: #fff;
+            border-radius: 8px;
+            width: 400px;
+            max-width: 90%;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15);
+            transform: translateY(-20px);
+            transition: transform 0.3s ease;
+        }
+
+        .modal-overlay.show .modal-content {
+            transform: translateY(0);
+        }
+
+        .modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px 20px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .modal-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .modal-close {
+            width: 28px;
+            height: 28px;
+            border: none;
+            background: transparent;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 20px;
+            color: #999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+        }
+
+        .modal-close:hover {
+            background: #f5f5f5;
+            color: #333;
+        }
+
+        .modal-body {
+            padding: 24px 20px;
+            text-align: center;
+        }
+
+        .confirm-icon {
+            font-size: 48px;
+            margin-bottom: 12px;
+        }
+
+        .confirm-text {
+            font-size: 15px;
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .confirm-desc {
+            font-size: 13px;
+            color: #999;
+        }
+
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            padding: 12px 20px;
+            border-top: 1px solid #f0f0f0;
+        }
+
+        .btn {
+            padding: 6px 16px;
+            border-radius: 4px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: 1px solid #d9d9d9;
+            background: #fff;
+            color: #333;
+        }
+
+        .btn:hover {
+            border-color: #1677ff;
+            color: #1677ff;
+        }
+
+        .btn-primary {
+            background: #1677ff;
+            color: #fff;
+            border-color: #1677ff;
+        }
+
+        .btn-primary:hover {
+            background: #4096ff;
+            color: #fff;
+        }
+
+        .btn-default {
+            background: #fff;
+            color: #666;
+        }
+
+        .btn-default:hover {
+            border-color: #1677ff;
+            color: #1677ff;
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            top: 80px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #333;
+            color: #fff;
+            padding: 10px 20px;
+            border-radius: 6px;
+            font-size: 14px;
+            z-index: 1002;
+            display: none;
+        }
+
+        .toast.show {
+            display: block;
+            animation: fadeIn 0.2s ease;
+        }
+    </style>
+</head>
+<body>
+    <!-- Toast -->
+    <div class="toast" id="toast"></div>
+
+    <!-- 顶部导航栏 -->
+    <header class="header">
+        <a href="ai-management-platform.html" class="logo">
+            <div class="logo-icon">
+                <svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+            </div>
+            <span class="logo-text">AI管理中台</span>
+        </a>
+        <nav class="nav-menu">
+            <a href="ai-homepage.html" class="nav-item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                首页
+            </a>
+            <a href="ai-management-platform.html" class="nav-item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+                模型广场
+            </a>
+            <a href="ai-dataset-plaza.html" class="nav-item active">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+                数据集广场
+            </a>
+            <a href="ai-workspace.html" class="nav-item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                工作台
+            </a>
+            <a href="ai-management-platform.html" class="nav-item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+                数据看板
+            </a>
+        </nav>
+        <div class="header-right">
+            <div class="user-info user-dropdown-trigger" id="spaceDropdownTrigger">
+                <div class="user-avatar">王</div>
+                <span>王大麻子的空间</span>
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="dropdown-arrow"><polyline points="6 9 12 15 18 9"/></svg>
+                <div class="user-dropdown-menu" id="spaceDropdownMenu">
+                    <div class="dropdown-item" onclick="goToAIResearch()">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+                        <span>AI研究院</span>
+                    </div>
+                </div>
+            </div>
+            <div class="user-info user-dropdown-trigger" id="userDropdownTrigger">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                <span>王大麻子</span>
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="dropdown-arrow"><polyline points="6 9 12 15 18 9"/></svg>
+                <div class="user-dropdown-menu" id="userDropdownMenu">
+                    <div class="dropdown-item" onclick="goToAdminSpace()">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>
+                        <span>管理员空间</span>
+                    </div>
+                    <div class="dropdown-divider"></div>
+                    <div class="dropdown-item" onclick="handleLogout()">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                        <span>退出登录</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主内容区 -->
+    <main class="main-content">
+        <!-- 页面标题区 -->
+        <div class="page-header">
+            <a href="ai-dataset-plaza.html" class="back-btn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+                返回数据集广场
+            </a>
+            <div class="header-top">
+                <div class="header-info">
+                    <div class="dataset-title">
+                        <h1 class="dataset-name" id="datasetName">syehonix/emotion</h1>
+                        <span class="dataset-tag tag-public" id="visibilityTag">公共</span>
+                    </div>
+                    <div class="dataset-tags" id="datasetTags">
+                        <span class="dataset-tag-item">文本分类</span>
+                        <span class="dataset-tag-item">通用</span>
+                        <span class="dataset-tag-item">训练</span>
+                    </div>
+                    <div class="dataset-meta">
+                        <div class="meta-item">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+                            <span id="metaSource">来源：HuggingFace</span>
+                        </div>
+                        <div class="meta-item">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                            <span id="metaUpdate">更新时间：2025-01-19</span>
+                        </div>
+                        <div class="meta-item">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                            <span id="metaSize">大小：128.5KB</span>
+                        </div>
+                        <div class="meta-item">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+                            <span id="metaEntries">条目：2万</span>
+                        </div>
+                        <div class="meta-item">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                            <span id="metaDownloads">下载次数：146</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 页签切换 -->
+        <div class="tab-section">
+            <div class="tab-header">
+                <div class="tab-item active" onclick="switchTab(0)">简介</div>
+                <div class="tab-item" onclick="switchTab(1)">数据预览</div>
+                <div class="tab-item" onclick="switchTab(2)">数据文件</div>
+            </div>
+
+            <!-- 简介页签 -->
+            <div class="tab-content active" id="tab-intro">
+                <div class="intro-content">
+                    <div class="intro-item">
+                        <div class="intro-subtitle">数据集简介</div>
+                        <div class="intro-text" id="introText">
+                            syehonix/emotion是一个自然语言处理领域的情感分析数据集，专注于文本情感分类任务。该数据集收集自社交媒体平台，主要由英文短文本组成，每条文本都被标注为六种基本情感之一：悲伤、喜悦、爱、愤怒、恐惧和惊讶。
+                        </div>
+                    </div>
+                    <div class="intro-item">
+                        <div class="intro-subtitle">数据特点</div>
+                        <ul class="intro-list" id="dataFeatures">
+                            <li>来源：社交媒体平台用户生成内容</li>
+                            <li>数据格式：JSON格式，每条数据包含文本内容和对应的情感标签</li>
+                        </ul>
+                    </div>
+                    <div class="intro-item">
+                        <div class="intro-subtitle">标签体系</div>
+                        <div class="intro-text" id="labelSystem">
+                            采用数字编码（0-5）代表六种基本情感。0:悲伤(sadness)，1:喜悦(joy)，2:爱(love)，3:愤怒(anger)，4:恐惧(fear)，5:惊讶(surprise)
+                        </div>
+                    </div>
+                    <div class="intro-item">
+                        <div class="intro-subtitle">应用场景</div>
+                        <ul class="intro-list" id="appScenarios">
+                            <li>基于文本的情感识别</li>
+                            <li>社交媒体情感监测</li>
+                            <li>情感对话系统训练</li>
+                            <li>用户反馈情感分析</li>
+                            <li>情感分类算法基准测试</li>
+                        </ul>
+                    </div>
+                    <div class="intro-item">
+                        <div class="intro-subtitle">技术特性</div>
+                        <ul class="intro-list" id="techFeatures">
+                            <li>支持多种机器学习框架导入，如PyTorch、TensorFlow等</li>
+                            <li>通过Hugging Face datasets库可直接加载使用</li>
+                            <li>适合微调预训练语言模型进行情感分类任务</li>
+                            <li>数据预处理简单，便于研究使用</li>
+                        </ul>
+                    </div>
+                    <div class="intro-item">
+                        <div class="intro-subtitle">研究价值</div>
+                        <div class="intro-text" id="researchValue">
+                            该数据集在情感计算研究中具有重要价值，为探索人类情感表达的文本特征提供了良好基础。研究者可以基于此数据集开发更精确的情感分析模型，从而在客户服务、社交媒体分析、用户体验研究等多个领域有所应用。
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 数据预览页签 -->
+            <div class="tab-content" id="tab-preview">
+                <div class="preview-toolbar">
+                    <span class="preview-info">仅展示前20条数据</span>
+                </div>
+                <div class="table-wrapper">
+                    <table class="data-table" id="previewTable">
+                        <thead id="previewTableHead">
+                            <tr>
+                                <th>ID</th>
+                                <th>文本内容</th>
+                                <th>标签</th>
+                            </tr>
+                        </thead>
+                        <tbody id="previewTableBody">
+                            <!-- 动态填充 -->
+                        </tbody>
+                    </table>
+                </div>
+                <div class="preview-pagination" id="previewPagination">
+                    <!-- 分页器 -->
+                </div>
+            </div>
+
+            <!-- 数据文件页签 -->
+            <div class="tab-content" id="tab-files">
+                <!-- 面包屑导航 -->
+                <div class="breadcrumb-nav" id="breadcrumbNav">
+                    <span class="breadcrumb-item" onclick="enterFolder([])">根目录</span>
+                </div>
+                <div class="file-list-wrapper">
+                    <table class="file-table" id="fileTable">
+                        <thead>
+                            <tr>
+                                <th>文件名</th>
+                                <th>大小</th>
+                                <th>更新信息</th>
+                                <th>更新时间</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="fileTableBody">
+                            <!-- 动态填充 -->
+                        </tbody>
+                    </table>
+                </div>
+                <div class="file-more" id="fileMore">
+                    <span class="file-more-text">加载更多</span>
+                </div>
+                <div class="file-toolbar-bottom">
+                    <button class="download-dataset-btn" onclick="showDownloadConfirm()">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                        下载数据集
+                    </button>
+                </div>
+            </div>
+
+            <!-- 下载确认弹窗 -->
+            <div class="modal-overlay" id="downloadConfirmModal">
+                <div class="modal-content confirm-modal">
+                    <div class="modal-header">
+                        <h3 class="modal-title">确认下载</h3>
+                        <button class="modal-close" onclick="closeDownloadConfirm()">&times;</button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="confirm-icon">📦</div>
+                        <div class="confirm-text">您将以 zip 方式下载数据集</div>
+                        <div class="confirm-desc">下载完成后请检查文件完整性</div>
+                    </div>
+                    <div class="modal-footer">
+                        <button class="btn btn-default" onclick="closeDownloadConfirm()">取消</button>
+                        <button class="btn btn-primary" onclick="confirmDownload()">确认下载</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // 数据集数据
+        const datasetData = {
+            1: {
+                name: 'syehonix/emotion',
+                visibility: '公共',
+                visibilityClass: 'tag-public',
+                tags: ['文本分类', '通用', '训练'],
+                source: 'HuggingFace',
+                updateTime: '2025-01-19',
+                size: '128.5KB',
+                entries: '2万',
+                downloads: '146',
+                intro: 'syehonix/emotion是一个自然语言处理领域的情感分析数据集，专注于文本情感分类任务。该数据集收集自社交媒体平台，主要由英文短文本组成，每条文本都被标注为六种基本情感之一：悲伤、喜悦、爱、愤怒、恐惧和惊讶。',
+                features: [
+                    '来源：社交媒体平台用户生成内容',
+                    '数据格式：JSON格式，每条数据包含文本内容和对应的情感标签'
+                ],
+                labelSystem: '采用数字编码（0-5）代表六种基本情感。0:悲伤(sadness)，1:喜悦(joy)，2:爱(love)，3:愤怒(anger)，4:恐惧(fear)，5:惊讶(surprise)',
+                scenarios: [
+                    '基于文本的情感识别',
+                    '社交媒体情感监测',
+                    '情感对话系统训练',
+                    '用户反馈情感分析',
+                    '情感分类算法基准测试'
+                ],
+                techFeatures: [
+                    '支持多种机器学习框架导入，如PyTorch、TensorFlow等',
+                    '通过Hugging Face datasets库可直接加载使用',
+                    '适合微调预训练语言模型进行情感分类任务',
+                    '数据预处理简单，便于研究使用'
+                ],
+                researchValue: '该数据集在情感计算研究中具有重要价值，为探索人类情感表达的文本特征提供了良好基础。研究者可以基于此数据集开发更精确的情感分析模型，从而在客户服务、社交媒体分析、用户体验研究等多个领域有所应用。',
+                previewColumns: ['text', 'label'],
+                previewData: [
+                    ['i didnt feel humiliated', '0:sadness'],
+                    ['i can go from feeling so hopeless to so damned hopeful just from being around someone who cares and is awake', '0:sadness'],
+                    ['im grabbing a minute to post i feel greedy wrong', '3:anger'],
+                    ['i am ever feeling nostalgic about the fireplace i will know that it is still on the property', '2:love'],
+                    ['i am feeling grouchy', '3:anger'],
+                    ['ive been feeling a little burdened lately wasnt sure why that was', '0:sadness'],
+                    ['ive been taking or miligrams or times recommended amount and ive fallen asleep a lot faster but i also feel like so funny', '5:surprise'],
+                    ['i feel as confused about life as a teenager or as jaded as a year old man', '4:fear'],
+                    ['i have been with petronas for years i feel that petronas has performed well and made a huge profit', '1:joy'],
+                    ['i feel romantic too', '2:love'],
+                    ['i feel like i have to make the suffering im seeing mean something', '0:sadness'],
+                    ['i do feel that running is a divine experience and that i can expect to have some type of spiritual encounter', '1:joy'],
+                    ['i think its the easiest time of year to feel dissatisfied', '3:anger'],
+                    ['i feel low tired and just thirsty', '0:sadness'],
+                    ['i have immense sympathy with the general point but as a possible proto writer trying to find time to write in the corners of life and with no sign of an agent let alone a publishing contract this feels a little precious', '1:joy'],
+                    ['i do not feel reassured anxiety is on each side', '1:joy'],
+                    ['i didnt really feel that embarrassed', '0:sadness'],
+                    ['i feel pretty pathetic most of the time', '0:sadness']
+                ],
+                files: [
+                    {
+                        name: 'data',
+                        type: 'folder',
+                        size: '-',
+                        updateInfo: 'Upload dataset',
+                        updateTime: '2024-12-25 10:38',
+                        children: [
+                            { name: 'train.jsonl', type: 'file', size: '85.2 KB', updateInfo: 'Upload dataset', updateTime: '2024-12-25 10:38' },
+                            { name: 'test.jsonl', type: 'file', size: '21.3 KB', updateInfo: 'Upload dataset', updateTime: '2024-12-25 10:38' },
+                            { name: 'val.jsonl', type: 'file', size: '12.8 KB', updateInfo: 'Upload dataset', updateTime: '2024-12-25 10:38' },
+                            {
+                                name: 'raw',
+                                type: 'folder',
+                                size: '-',
+                                updateInfo: 'Upload dataset',
+                                updateTime: '2024-12-25 10:38',
+                                children: [
+                                    { name: 'emotion_raw.csv', type: 'file', size: '156.7 KB', updateInfo: 'Upload dataset', updateTime: '2024-12-25 10:38' }
+                                ]
+                            }
+                        ]
+                    },
+                    { name: 'gitattributes', type: 'file', size: '2.46 KB', updateInfo: 'initial commit', updateTime: '2024-12-25 10:38' },
+                    { name: 'README.md', type: 'file', size: '677 B', updateInfo: 'Upload dataset', updateTime: '2024-12-25 10:38' }
+                ]
+            },
+            2: {
+                name: 'modelscope/ceval-exam',
+                visibility: '公共',
+                visibilityClass: 'tag-public',
+                tags: ['问答', '通用', '评测'],
+                source: 'ModelScope',
+                updateTime: '2025-02-28',
+                size: '45.2MB',
+                entries: '13,948',
+                downloads: '892',
+                intro: 'CEval是一个中文基础模型的多学科评测数据集，涵盖52个学科，包含多项选择题和问答题，用于评估中文语言模型的综合能力。',
+                features: [
+                    '来源：教育考试和学科知识库',
+                    '数据格式：JSON格式，包含题目、选项、答案和解析'
+                ],
+                labelSystem: '按学科分类，包括语文、数学、英语、物理、化学、生物、历史、地理、政治等52个学科',
+                scenarios: [
+                    '中文语言模型能力评测',
+                    '学科知识问答系统测试',
+                    '教育AI产品评估',
+                    '模型迭代优化参考'
+                ],
+                techFeatures: [
+                    '支持标准化评测流程',
+                    '提供详细的评测脚本和指标计算',
+                    '与主流评测框架兼容',
+                    '持续更新维护'
+                ],
+                researchValue: '为中文大语言模型提供了系统化的评测基准，有助于推动中文AI技术的发展和应用落地。',
+                previewColumns: ['ID', '题目', '选项', '答案', '学科'],
+                previewData: [
+                    ['1', '下列哪个选项是正确的？', 'A.选项1 B.选项2 C.选项3 D.选项4', 'C', '数学'],
+                    ['2', '请回答以下问题...', 'A.答案A B.答案B C.答案C D.答案D', 'B', '语文'],
+                    ['3', '计算下列表达式的值...', 'A.10 B.20 C.30 D.40', 'B', '数学'],
+                    ['4', '以下哪项描述是正确的？', 'A.描述1 B.描述2 C.描述3 D.描述4', 'A', '物理'],
+                    ['5', '请分析以下句子...', 'A.分析1 B.分析2 C.分析3 D.分析4', 'D', '语文']
+                ]
+            },
+            3: {
+                name: 'thudm/glm-qa',
+                visibility: '公共',
+                visibilityClass: 'tag-public',
+                tags: ['问答', '智能对话', '训练'],
+                source: 'HuggingFace',
+                updateTime: '2025-03-15',
+                size: '2.1GB',
+                entries: '100万+',
+                downloads: '2,341',
+                intro: 'GLM-QA是一个大规模中文问答数据集，包含超过100万条高质量问答对，覆盖多个领域，适用于训练和评测中文问答系统。',
+                features: [
+                    '来源：百科全书、论坛、知识库',
+                    '数据格式：JSONL格式，包含问题、答案、来源和类别'
+                ],
+                labelSystem: '按领域分类，包括科技、医疗、教育、法律、金融、生活等20个领域',
+                scenarios: [
+                    '中文问答系统训练',
+                    '智能客服知识库构建',
+                    '搜索引擎优化',
+                    '对话系统开发'
+                ],
+                techFeatures: [
+                    '数据经过质量筛选和去重处理',
+                    '支持多种问答格式（抽取式、生成式）',
+                    '与GLM系列模型兼容性好'
+                ],
+                researchValue: '为中文问答研究提供了大规模高质量数据基础，有助于提升中文AI系统的问答能力。',
+                previewColumns: ['ID', '问题', '答案', '领域'],
+                previewData: [
+                    ['1', '什么是人工智能？', '人工智能是计算机科学的一个分支，致力于创建能够执行通常需要人类智能的任务的系统。', '科技'],
+                    ['2', '如何预防感冒？', '保持良好的卫生习惯、均衡饮食、适量运动、充足睡眠和接种疫苗。', '医疗'],
+                    ['3', '中国的首都是哪里？', '中国的首都是北京。', '教育'],
+                    ['4', '什么是区块链？', '区块链是一种分布式账本技术，通过密码学方法保证数据的安全性和不可篡改性。', '科技'],
+                    ['5', '如何投资理财？', '投资理财需要了解风险偏好、资产配置、分散投资等基本原则，建议咨询专业理财顾问。', '金融']
+                ]
+            },
+            4: {
+                name: 'modelscope/coco-2017',
+                visibility: '公共',
+                visibilityClass: 'tag-public',
+                tags: ['图像分割', '图像生成', '训练'],
+                source: 'ModelScope',
+                updateTime: '2025-01-05',
+                size: '25.1GB',
+                entries: '33万+图像',
+                downloads: '5,678',
+                intro: 'COCO 2017是一个大规模图像数据集，包含超过33万张图像和250万个标注实例，广泛用于目标检测、图像分割和图像描述任务。',
+                features: [
+                    '来源：网络收集和人工标注',
+                    '数据格式：JSON格式，包含图像URL、标注框、分割掩码和描述'
+                ],
+                labelSystem: '80个物体类别，包括人、动物、交通工具、家具、电子设备等',
+                scenarios: [
+                    '目标检测模型训练',
+                    '图像分割算法开发',
+                    '图像描述生成',
+                    '多模态学习研究'
+                ],
+                techFeatures: [
+                    '提供标准评测指标（mAP等）',
+                    '支持多种数据加载方式',
+                    '与主流深度学习框架兼容'
+                ],
+                researchValue: '是计算机视觉领域最重要的基准数据集之一，推动了目标检测和图像理解技术的发展。',
+                previewColumns: ['ID', '图像URL', '类别', '标注信息'],
+                previewData: [
+                    ['1', 'http://images/coco/000001.jpg', 'person,bicycle', '[{"bbox":[100,200,50,80],"category":"person"}]'],
+                    ['2', 'http://images/coco/000002.jpg', 'car,person', '[{"bbox":[50,100,200,150],"category":"car"}]'],
+                    ['3', 'http://images/coco/000003.jpg', 'dog', '[{"bbox":[200,300,100,120],"category":"dog"}]'],
+                    ['4', 'http://images/coco/000004.jpg', 'cat,person', '[{"bbox":[150,250,80,90],"category":"cat"}]'],
+                    ['5', 'http://images/coco/000005.jpg', 'bicycle,person', '[{"bbox":[80,150,120,100],"category":"bicycle"}]']
+                ]
+            },
+            5: {
+                name: 'openslr/librispeech',
+                visibility: '公共',
+                visibilityClass: 'tag-public',
+                tags: ['语音识别', '通用', '训练'],
+                source: 'HuggingFace',
+                updateTime: '2025-04-10',
+                size: '60.2GB',
+                entries: '约1000小时',
+                downloads: '3,456',
+                intro: 'LibriSpeech是一个大规模英语语音语料库，包含约1000小时的朗读音频，是语音识别和语音合成研究的基准数据集。',
+                features: [
+                    '来源：LibriVox有声读物',
+                    '数据格式：FLAC音频+文本转录，采样率16kHz'
+                ],
+                labelSystem: '按说话人ID和章节ID组织，包含性别、年龄等元信息',
+                scenarios: [
+                    '语音识别模型训练',
+                    '说话人识别',
+                    '语音合成',
+                    '语音增强算法评测'
+                ],
+                techFeatures: [
+                    '提供标准训练/验证/测试划分',
+                    '支持多种特征提取（MFCC、FBank等）',
+                    '与Kaldi等工具兼容'
+                ],
+                researchValue: '是语音识别领域最广泛使用的基准数据集，为声学模型和语言模型的研究提供了重要基础。',
+                previewColumns: ['ID', '音频路径', '说话人ID', '文本内容'],
+                previewData: [
+                    ['1', 'audio/1272-128104-0000.flac', '1272-128104-0000', 'THE MERCHANT OF VENICE'],
+                    ['2', 'audio/1272-128104-0001.flac', '1272-128104-0001', 'THE QUALITY OF MERCY IS NOT STRAINED'],
+                    ['3', 'audio/1272-128104-0002.flac', '1272-128104-0002', 'IT DROPPETH AS THE GENTLE RAIN FROM HEAVEN'],
+                    ['4', 'audio/1272-128104-0003.flac', '1272-128104-0003', 'UPON THE PLACE BENEATH'],
+                    ['5', 'audio/1272-128104-0004.flac', '1272-128104-0004', 'IT IS TWICE BLEST']
+                ]
+            },
+            6: {
+                name: 'alibaba-pai/pai-audio',
+                visibility: '自研',
+                visibilityClass: 'tag-private',
+                tags: ['语音合成', '音频生成', '训练'],
+                source: '自研',
+                updateTime: '2025-05-20',
+                size: '15.8GB',
+                entries: '50万+',
+                downloads: '1,234',
+                intro: 'PAI-Audio是一个高质量中文语音合成数据集，包含多种说话风格和情感标签的语音数据，支持自然语音合成系统的训练。',
+                features: [
+                    '来源：专业录音棚录制',
+                    '数据格式：WAV音频+文本标注，采样率48kHz'
+                ],
+                labelSystem: '按说话人、情感（neutral/happy/sad/angry/surprise）、风格（news/conversation/story）分类',
+                scenarios: [
+                    '语音合成模型训练',
+                    '情感语音生成',
+                    '多说话人语音合成',
+                    '语音克隆'
+                ],
+                techFeatures: [
+                    '高音质录制（48kHz/24bit）',
+                    '丰富的情感标签',
+                    '支持多说话人建模',
+                    '与PAI平台深度集成'
+                ],
+                researchValue: '为中文语音合成研究提供了高质量数据基础，有助于提升合成语音的自然度和表现力。',
+                previewColumns: ['ID', '音频路径', '说话人', '情感', '文本内容'],
+                previewData: [
+                    ['1', 'audio/spk001_neutral_001.wav', 'spk001', 'neutral', '今天天气真好，适合出去走走。'],
+                    ['2', 'audio/spk001_happy_001.wav', 'spk001', 'happy', '太棒了，我们终于成功了！'],
+                    ['3', 'audio/spk002_neutral_001.wav', 'spk002', 'neutral', '请问您需要什么帮助？'],
+                    ['4', 'audio/spk002_sad_001.wav', 'spk002', 'sad', '听到这个消息我很难过。'],
+                    ['5', 'audio/spk003_neutral_001.wav', 'spk003', 'neutral', '欢迎收听今天的新闻联播。']
+                ]
+            },
+            7: {
+                name: 'thudm/image-caption',
+                visibility: '公共',
+                visibilityClass: 'tag-public',
+                tags: ['图像描述', '文生图', '训练'],
+                source: 'HuggingFace',
+                updateTime: '2025-03-22',
+                size: '8.5GB',
+                entries: '100万+',
+                downloads: '2,109',
+                intro: 'Image-Caption是一个大规模图像描述数据集，包含超过100万张图像及其对应的中文描述文本，适用于图文多模态模型的训练。',
+                features: [
+                    '来源：网络图像和人工描述',
+                    '数据格式：JSON格式，包含图像URL和多条中文描述'
+                ],
+                labelSystem: '按图像类别分类，包括人物、风景、动物、建筑、食物等100个类别',
+                scenarios: [
+                    '图像描述生成模型训练',
+                    '图文检索',
+                    '视觉问答',
+                    '多模态预训练'
+                ],
+                techFeatures: [
+                    '每条图像包含5条以上描述',
+                    '支持多种评估指标（BLEU、CIDEr等）',
+                    '与主流多模态框架兼容'
+                ],
+                researchValue: '为中文图像理解研究提供了重要数据基础，推动了图文多模态技术的发展。',
+                previewColumns: ['ID', '图像URL', '描述文本', '类别'],
+                previewData: [
+                    ['1', 'http://images/caption/000001.jpg', '一张可爱的小猫坐在窗台上晒太阳', '动物'],
+                    ['2', 'http://images/caption/000002.jpg', '一座雄伟的桥梁横跨在宽阔的河流上', '建筑'],
+                    ['3', 'http://images/caption/000003.jpg', '一群孩子在公园里快乐地玩耍', '人物'],
+                    ['4', 'http://images/caption/000004.jpg', '夕阳下的海滩景色非常美丽', '风景'],
+                    ['5', 'http://images/caption/000005.jpg', '一盘色彩鲜艳的水果沙拉', '食物']
+                ]
+            },
+            8: {
+                name: 'modelscope/mmlu',
+                visibility: '公共',
+                visibilityClass: 'tag-public',
+                tags: ['问答', '信息抽取', '评测'],
+                source: 'ModelScope',
+                updateTime: '2025-02-14',
+                size: '12.8MB',
+                entries: '15,908',
+                downloads: '1,876',
+                intro: 'MMLU是一个大规模多任务语言理解数据集，涵盖57个学科领域，用于评测语言模型的知识理解和推理能力。',
+                features: [
+                    '来源：各学科考试题目和专业知识库',
+                    '数据格式：CSV格式，包含问题、选项、答案和学科标签'
+                ],
+                labelSystem: '57个学科，包括数学、物理、化学、生物、计算机科学、法律、医学、历史等',
+                scenarios: [
+                    '语言模型综合能力评测',
+                    '学科知识问答测试',
+                    '模型迭代优化参考',
+                    'AI教育产品评估'
+                ],
+                techFeatures: [
+                    '提供标准化评测脚本',
+                    '支持少样本和零样本评测',
+                    '与主流评测框架集成',
+                    '持续扩展学科覆盖'
+                ],
+                researchValue: '为语言模型提供了全面的能力评测基准，有助于推动通用人工智能技术的发展。',
+                previewColumns: ['ID', '问题', '选项', '答案', '学科'],
+                previewData: [
+                    ['1', 'What is the capital of France?', 'A.London B.Berlin C.Paris D.Madrid', 'C', 'geography'],
+                    ['2', 'Solve for x: 2x + 5 = 13', 'A.3 B.4 C.5 D.6', 'B', 'mathematics'],
+                    ['3', 'Which organ is responsible for pumping blood?', 'A.Liver B.Heart C.Lung D.Kidney', 'B', 'anatomy'],
+                    ['4', 'What is the chemical formula for water?', 'A.CO2 B.H2O C.NaCl D.O2', 'B', 'chemistry'],
+                    ['5', 'Who wrote Romeo and Juliet?', 'A.Charles Dickens B.William Shakespeare C.Jane Austen D.Mark Twain', 'B', 'literature']
+                ]
+            }
+        };
+
+        let currentDatasetId = 1;
+
+        // 初始化页面
+        function initPage() {
+            const urlParams = new URLSearchParams(window.location.search);
+            currentDatasetId = parseInt(urlParams.get('datasetId')) || 1;
+            const dataset = datasetData[currentDatasetId] || datasetData[1];
+
+            // 设置页面标题
+            document.title = dataset.name + ' - 数据集详情 - AI管理中台';
+
+            // 填充头部信息
+            document.getElementById('datasetName').textContent = dataset.name;
+            document.getElementById('visibilityTag').textContent = dataset.visibility;
+            document.getElementById('visibilityTag').className = 'dataset-tag ' + dataset.visibilityClass;
+
+            const tagsEl = document.getElementById('datasetTags');
+            tagsEl.innerHTML = dataset.tags.map(tag => `<span class="dataset-tag-item">${tag}</span>`).join('');
+
+            document.getElementById('metaSource').textContent = '来源：' + dataset.source;
+            document.getElementById('metaUpdate').textContent = '更新时间：' + dataset.updateTime;
+            document.getElementById('metaSize').textContent = '大小：' + dataset.size;
+            document.getElementById('metaEntries').textContent = '条目：' + dataset.entries;
+            document.getElementById('metaDownloads').textContent = '下载次数：' + dataset.downloads;
+
+            // 填充简介内容
+            document.getElementById('introText').textContent = dataset.intro;
+
+            const featuresEl = document.getElementById('dataFeatures');
+            featuresEl.innerHTML = dataset.features.map(f => `<li>${f}</li>`).join('');
+
+            document.getElementById('labelSystem').textContent = dataset.labelSystem;
+
+            const scenariosEl = document.getElementById('appScenarios');
+            scenariosEl.innerHTML = dataset.scenarios.map(s => `<li>${s}</li>`).join('');
+
+            const techEl = document.getElementById('techFeatures');
+            techEl.innerHTML = dataset.techFeatures.map(t => `<li>${t}</li>`).join('');
+
+            document.getElementById('researchValue').textContent = dataset.researchValue;
+
+            // 填充预览表格
+            renderPreviewTable(dataset);
+
+            // 填充文件列表
+            renderFileList(dataset);
+        }
+
+        // 渲染预览表格
+        function renderPreviewTable(dataset) {
+            const thead = document.getElementById('previewTableHead');
+            const tbody = document.getElementById('previewTableBody');
+
+            // 表头
+            thead.innerHTML = '<tr>' + dataset.previewColumns.map(col => `<th>${col}</th>`).join('') + '</tr>';
+
+            // 表体 - 仅展示前20条
+            const displayData = dataset.previewData.slice(0, 20);
+            tbody.innerHTML = displayData.map(row => {
+                return '<tr>' + row.map(cell => `<td>${escapeHtml(cell)}</td>`).join('') + '</tr>';
+            }).join('');
+
+            // 隐藏分页器（数据少时不显示）
+            const pagination = document.getElementById('previewPagination');
+            if (dataset.previewData.length <= 20) {
+                pagination.style.display = 'none';
+            } else {
+                pagination.style.display = 'flex';
+                pagination.innerHTML = `
+                    <button class="page-btn" disabled>‹</button>
+                    <button class="page-btn active">1</button>
+                    <button class="page-btn" disabled>›</button>
+                    <span class="page-info">共 ${dataset.previewData.length} 条</span>
+                `;
+            }
+        }
+
+        // ========== 文件浏览功能 ==========
+        let currentFilePath = []; // 当前路径，如 ['data', 'raw'] 表示 data/raw 目录
+        let currentDataset = null;
+
+        // 进入文件夹
+        function enterFolder(path) {
+            currentFilePath = path;
+            renderCurrentFolder();
+        }
+
+        // 获取当前路径对应的文件/文件夹列表
+        function getCurrentFiles(dataset) {
+            let files = dataset.files || [];
+            for (const folderName of currentFilePath) {
+                const folder = findFolder(files, folderName);
+                if (folder && folder.children) {
+                    files = folder.children;
+                } else {
+                    return [];
+                }
+            }
+            return files;
+        }
+
+        // 查找文件夹
+        function findFolder(files, folderName) {
+            for (const file of files) {
+                if (file.type === 'folder' && file.name === folderName) {
+                    return file;
+                }
+            }
+            return null;
+        }
+
+        // 渲染当前文件夹
+        function renderCurrentFolder() {
+            if (!currentDataset) return;
+
+            const files = getCurrentFiles(currentDataset);
+            const tbody = document.getElementById('fileTableBody');
+            const fileMore = document.getElementById('fileMore');
+
+            // 渲染面包屑
+            renderBreadcrumb();
+
+            if (files.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="5" style="text-align:center;color:#999;padding:40px;">
+                            此文件夹为空
+                        </td>
+                    </tr>
+                `;
+                fileMore.style.display = 'none';
+                return;
+            }
+
+            tbody.innerHTML = files.map(file => {
+                const isFolder = file.type === 'folder';
+                const pathStr = JSON.stringify([...currentFilePath, file.name]);
+                return `
+                    <tr>
+                        <td>
+                            <div class="file-name-cell">
+                                <svg class="file-icon ${isFolder ? 'folder' : ''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    ${isFolder
+                                        ? '<path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>'
+                                        : '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/>'
+                                    }
+                                </svg>
+                                <span class="file-name ${isFolder ? 'folder-link' : ''}" onclick="${isFolder ? `enterFolder(${pathStr})` : `showToast('文件名: ${file.name}')`}">${file.name}</span>
+                            </div>
+                        </td>
+                        <td>${file.size}</td>
+                        <td>${file.updateInfo}</td>
+                        <td>${file.updateTime}</td>
+                        <td>
+                            ${isFolder ? '' : `
+                                <button class="file-action-btn" onclick="downloadFile('${file.name}')" title="下载文件">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                                </button>
+                            `}
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            fileMore.style.display = files.length > 20 ? 'flex' : 'none';
+        }
+
+        // 渲染面包屑导航
+        function renderBreadcrumb() {
+            const nav = document.getElementById('breadcrumbNav');
+            let html = `<span class="breadcrumb-item" onclick="enterFolder([])">根目录</span>`;
+
+            for (let i = 0; i < currentFilePath.length; i++) {
+                const folderName = currentFilePath[i];
+                html += `<span class="breadcrumb-separator">/</span>`;
+
+                if (i === currentFilePath.length - 1) {
+                    html += `<span class="breadcrumb-item current">${folderName}</span>`;
+                } else {
+                    html += `<span class="breadcrumb-item" onclick="enterFolder(${JSON.stringify(currentFilePath.slice(0, i + 1))})">${folderName}</span>`;
+                }
+            }
+
+            nav.innerHTML = html;
+        }
+
+        // 下载单个文件
+        function downloadFile(fileName) {
+            showToast(`正在下载文件: ${fileName}`);
+        }
+
+        // 显示下载确认弹窗
+        function showDownloadConfirm() {
+            const modal = document.getElementById('downloadConfirmModal');
+            modal.classList.add('show');
+        }
+
+        // 关闭下载确认弹窗
+        function closeDownloadConfirm() {
+            const modal = document.getElementById('downloadConfirmModal');
+            modal.classList.remove('show');
+        }
+
+        // 确认下载
+        function confirmDownload() {
+            closeDownloadConfirm();
+            const name = currentDataset ? currentDataset.name : 'dataset';
+            showToast(`正在以 zip 方式下载 ${name}...`);
+        }
+
+        // 渲染文件列表（兼容旧接口）
+        function renderFileList(dataset) {
+            currentDataset = dataset;
+            currentFilePath = [];
+            renderCurrentFolder();
+        }
+
+        // HTML转义
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // 页签切换
+        function switchTab(index) {
+            const tabs = document.querySelectorAll('.tab-item');
+            const contents = document.querySelectorAll('.tab-content');
+
+            tabs.forEach((tab, i) => {
+                tab.classList.toggle('active', i === index);
+            });
+
+            contents.forEach((content, i) => {
+                content.classList.toggle('active', i === index);
+            });
+        }
+
+        // 显示Toast
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.add('show');
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 2000);
+        }
+
+        // 返回上一页
+        function goBack() {
+            window.location.href = 'ai-dataset-plaza.html';
+        }
+
+        // ========== 用户下拉菜单功能 ==========
+
+        function toggleUserDropdown() {
+            const trigger = document.getElementById('userDropdownTrigger');
+            trigger.classList.toggle('active');
+        }
+
+        function closeUserDropdown() {
+            const trigger = document.getElementById('userDropdownTrigger');
+            trigger.classList.remove('active');
+        }
+
+        function toggleSpaceDropdown() {
+            const trigger = document.getElementById('spaceDropdownTrigger');
+            trigger.classList.toggle('active');
+        }
+
+        function closeSpaceDropdown() {
+            const trigger = document.getElementById('spaceDropdownTrigger');
+            trigger.classList.remove('active');
+        }
+
+        function goToAdminSpace() {
+            showToast('正在进入管理员空间...');
+            closeUserDropdown();
+        }
+
+        function goToAIResearch() {
+            showToast('正在进入AI研究院...');
+            closeSpaceDropdown();
+        }
+
+        function handleLogout() {
+            showToast('已退出登录');
+            closeUserDropdown();
+        }
+
+        // 用户下拉菜单点击事件
+        document.getElementById('userDropdownTrigger').addEventListener('click', function(e) {
+            e.stopPropagation();
+            toggleUserDropdown();
+        });
+
+        // 空间下拉菜单点击事件
+        document.getElementById('spaceDropdownTrigger').addEventListener('click', function(e) {
+            e.stopPropagation();
+            toggleSpaceDropdown();
+        });
+
+        // 点击页面其他地方关闭下拉菜单
+        document.addEventListener('click', (e) => {
+            const userDropdown = document.getElementById('userDropdownTrigger');
+            const spaceDropdown = document.getElementById('spaceDropdownTrigger');
+            if (!userDropdown.contains(e.target)) {
+                closeUserDropdown();
+            }
+            if (!spaceDropdown.contains(e.target)) {
+                closeSpaceDropdown();
+            }
+        });
+
+        // 初始化
+        document.addEventListener('DOMContentLoaded', initPage);
+    </script>
+</body>
+</html>

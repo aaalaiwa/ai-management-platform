@@ -1,0 +1,1173 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI管理中台 - 上传任务审批单</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: #f5f7fa;
+            color: #333;
+        }
+
+        /* ========== 顶部导航栏 ========== */
+        .header {
+            background-color: #fff;
+            border-bottom: 1px solid #e8e8e8;
+            height: 56px;
+            display: flex;
+            align-items: center;
+            padding: 0 24px;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-right: 40px;
+            cursor: pointer;
+            transition: transform 0.2s ease;
+        }
+
+        .logo:hover {
+            transform: scale(1.02);
+        }
+
+        .logo-icon {
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, #1677ff 0%, #0958d9 100%);
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: box-shadow 0.3s ease;
+        }
+
+        .logo:hover .logo-icon {
+            box-shadow: 0 4px 12px rgba(22, 119, 255, 0.3);
+        }
+
+        .logo-icon svg {
+            width: 20px;
+            height: 20px;
+            fill: white;
+        }
+
+        .logo-text {
+            font-size: 16px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .nav-menu {
+            display: flex;
+            gap: 8px;
+            flex: 1;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 16px;
+            color: #666;
+            font-size: 14px;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .nav-item::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: rgba(22, 119, 255, 0.1);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: width 0.4s ease, height 0.4s ease;
+        }
+
+        .nav-item:hover::before {
+            width: 100%;
+            height: 100%;
+        }
+
+        .nav-item:hover {
+            color: #1677ff;
+            background-color: #f0f5ff;
+            transform: translateY(-1px);
+        }
+
+        .nav-item.active {
+            color: #1677ff;
+            background-color: #e6f4ff;
+            font-weight: 500;
+        }
+
+        .nav-item svg {
+            width: 16px;
+            height: 16px;
+            transition: transform 0.2s ease;
+        }
+
+        .nav-item:hover svg {
+            transform: scale(1.1);
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #666;
+            font-size: 14px;
+            cursor: pointer;
+            padding: 6px 10px;
+            border-radius: 6px;
+            transition: all 0.2s ease;
+        }
+
+        .user-info:hover {
+            background-color: #f5f5f5;
+            color: #1677ff;
+        }
+
+        /* 用户下拉菜单 */
+        .user-dropdown-trigger {
+            position: relative;
+        }
+
+        .dropdown-arrow {
+            transition: transform 0.2s ease;
+        }
+
+        .user-dropdown-trigger.active .dropdown-arrow {
+            transform: rotate(180deg);
+        }
+
+        .user-dropdown-menu {
+            position: absolute;
+            top: calc(100% + 8px);
+            right: 0;
+            min-width: 160px;
+            background: #fff;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            padding: 6px 0;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-8px);
+            transition: all 0.2s ease;
+            z-index: 1000;
+        }
+
+        .user-dropdown-trigger.active .user-dropdown-menu {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        .dropdown-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 16px;
+            font-size: 14px;
+            color: #333;
+            cursor: pointer;
+            transition: background 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .dropdown-item:hover {
+            background: #f5f7fa;
+            color: #1677ff;
+        }
+
+        .dropdown-divider {
+            height: 1px;
+            background: #e8e8e8;
+            margin: 6px 0;
+        }
+
+        .user-avatar {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #e6f4ff 0%, #bae0ff 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            color: #1677ff;
+            transition: all 0.3s ease;
+        }
+
+        .user-info:hover .user-avatar {
+            transform: scale(1.1);
+            box-shadow: 0 2px 8px rgba(22, 119, 255, 0.2);
+        }
+
+        /* ========== Toast提示 ========== */
+        .toast {
+            position: fixed;
+            top: 80px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-20px);
+            background: #333;
+            color: #fff;
+            padding: 10px 20px;
+            border-radius: 6px;
+            font-size: 14px;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+            z-index: 1000;
+        }
+
+        .toast.show {
+            opacity: 1;
+            visibility: visible;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* ========== 主内容区 ========== */
+        .main-content {
+            margin-top: 56px;
+            padding: 24px;
+            max-width: 960px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        /* ========== 面包屑导航 ========== */
+        .breadcrumb {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            color: #999;
+            margin-bottom: 20px;
+            animation: fadeInDown 0.4s ease;
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .breadcrumb a {
+            color: #666;
+            text-decoration: none;
+            transition: color 0.2s ease;
+        }
+
+        .breadcrumb a:hover {
+            color: #1677ff;
+        }
+
+        .breadcrumb .separator {
+            color: #ccc;
+        }
+
+        .breadcrumb .current {
+            color: #333;
+            font-weight: 500;
+        }
+
+        /* ========== 审批单卡片 ========== */
+        .approval-card {
+            background: #fff;
+            border-radius: 8px;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+            animation: fadeIn 0.4s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* ========== 审批单标题区 ========== */
+        .approval-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 20px 24px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .approval-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .approval-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 16px;
+            border-radius: 4px;
+            font-size: 13px;
+            cursor: pointer;
+            border: 1px solid #d9d9d9;
+            background: #fff;
+            color: #333;
+            transition: all 0.2s ease;
+        }
+
+        .btn:hover {
+            border-color: #1677ff;
+            color: #1677ff;
+        }
+
+        .btn svg {
+            width: 14px;
+            height: 14px;
+        }
+
+        .btn-danger:hover {
+            border-color: #ff4d4f;
+            color: #ff4d4f;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn:disabled:hover {
+            border-color: #d9d9d9;
+            color: #333;
+        }
+
+        /* ========== 提交人信息 ========== */
+        .submitter-section {
+            padding: 20px 24px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .section-title {
+            font-size: 15px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .section-title::before {
+            content: '';
+            width: 3px;
+            height: 16px;
+            background: #1677ff;
+            border-radius: 2px;
+        }
+
+        .submitter-info {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+        }
+
+        .submitter-field {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            color: #666;
+        }
+
+        .submitter-field .label {
+            color: #999;
+        }
+
+        .submitter-field .value {
+            color: #333;
+            font-weight: 500;
+        }
+
+        /* ========== 申请内容 ========== */
+        .apply-content-section {
+            padding: 20px 24px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .apply-form {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px 32px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .form-group.full-width {
+            grid-column: 1 / -1;
+        }
+
+        .form-label {
+            font-size: 13px;
+            color: #666;
+        }
+
+        .form-value {
+            font-size: 14px;
+            color: #333;
+            padding: 8px 12px;
+            background: #fafafa;
+            border: 1px solid #f0f0f0;
+            border-radius: 4px;
+            min-height: 36px;
+            word-break: break-all;
+        }
+
+        .form-value textarea {
+            width: 100%;
+            min-height: 80px;
+            border: none;
+            background: transparent;
+            resize: vertical;
+            font-size: 14px;
+            color: #333;
+            font-family: inherit;
+            outline: none;
+        }
+
+        /* ========== 流程详情 ========== */
+        .process-section {
+            padding: 20px 24px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .process-flow {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0;
+            padding: 20px 0;
+            flex-wrap: wrap;
+        }
+
+        .process-node {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            min-width: 100px;
+        }
+
+        .node-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .node-icon svg {
+            width: 20px;
+            height: 20px;
+        }
+
+        .node-icon.start {
+            background: #e6f4ff;
+            color: #1677ff;
+            border: 2px solid #1677ff;
+        }
+
+        .node-icon.approver {
+            background: #fff7e6;
+            color: #fa8c16;
+            border: 2px solid #fa8c16;
+        }
+
+        .node-icon.end {
+            background: #f6ffed;
+            color: #52c41a;
+            border: 2px solid #52c41a;
+        }
+
+        .node-icon.completed {
+            background: #e6f4ff;
+            color: #1677ff;
+            border: 2px solid #1677ff;
+        }
+
+        .node-icon.rejected {
+            background: #fff2f0;
+            color: #ff4d4f;
+            border: 2px solid #ff4d4f;
+        }
+
+        .node-name {
+            font-size: 13px;
+            color: #333;
+            font-weight: 500;
+        }
+
+        .node-assignee {
+            font-size: 12px;
+            color: #999;
+        }
+
+        .node-status {
+            font-size: 12px;
+            margin-top: 2px;
+            font-weight: 500;
+        }
+
+        .node-status.pending {
+            color: #999;
+        }
+
+        .node-status.approved {
+            color: #52c41a;
+        }
+
+        .node-status.rejected {
+            color: #ff4d4f;
+        }
+
+        .node-status.processing {
+            color: #1677ff;
+        }
+
+        .process-arrow {
+            display: flex;
+            align-items: center;
+            padding: 0 12px;
+            color: #d9d9d9;
+        }
+
+        .process-arrow svg {
+            width: 24px;
+            height: 24px;
+        }
+
+        /* ========== 审批记录表格 ========== */
+        .record-section {
+            padding: 20px 24px;
+        }
+
+        .approval-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+
+        .approval-table thead th {
+            background: #fafafa;
+            padding: 12px 16px;
+            text-align: left;
+            font-weight: 600;
+            color: #333;
+            border-bottom: 1px solid #f0f0f0;
+            font-size: 13px;
+        }
+
+        .approval-table tbody td {
+            padding: 12px 16px;
+            border-bottom: 1px solid #f5f5f5;
+            color: #333;
+        }
+
+        .approval-table tbody tr:hover {
+            background: #fafafa;
+        }
+
+        .approval-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .status-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .status-tag.pending {
+            background: #f5f5f5;
+            color: #999;
+        }
+
+        .status-tag.approved {
+            background: #f6ffed;
+            color: #52c41a;
+        }
+
+        .status-tag.rejected {
+            background: #fff2f0;
+            color: #ff4d4f;
+        }
+
+        .status-tag.processing {
+            background: #e6f4ff;
+            color: #1677ff;
+        }
+
+        .status-tag.revoked {
+            background: #fff7e6;
+            color: #fa8c16;
+        }
+
+        .status-tag.abandoned {
+            background: #f5f5f5;
+            color: #999;
+        }
+
+        .status-tag .dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: currentColor;
+        }
+
+        .empty-record {
+            text-align: center;
+            padding: 32px 16px;
+            color: #ccc;
+            font-size: 14px;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Toast提示 -->
+    <div class="toast" id="toast"></div>
+
+    <!-- 顶部导航栏 -->
+    <header class="header">
+        <div class="logo" onclick="goHome()">
+            <div class="logo-icon">
+                <svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+            </div>
+            <span class="logo-text">AI管理中台</span>
+        </div>
+        <nav class="nav-menu">
+            <div class="nav-item" onclick="window.location.href='ai-homepage.html'">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                首页
+            </div>
+            <div class="nav-item" onclick="window.location.href='ai-management-platform.html'">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+                模型广场
+            </div>
+            <div class="nav-item" onclick="window.location.href='ai-dataset-plaza.html'">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+                数据集广场
+            </div>
+            <div class="nav-item active" onclick="switchNav(this, '工作台')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                工作台
+            </div>
+            <div class="nav-item" onclick="window.location.href='ai-resource-dashboard.html'">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+                数据看板
+            </div>
+        </nav>
+        <div class="header-right">
+            <div class="user-info user-dropdown-trigger" id="spaceDropdownTrigger">
+                <div class="user-avatar">王</div>
+                <span>王大麻子的空间</span>
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="dropdown-arrow"><polyline points="6 9 12 15 18 9"/></svg>
+                <div class="user-dropdown-menu" id="spaceDropdownMenu">
+                    <div class="dropdown-item" onclick="goToAIResearch()">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+                        <span>AI研究院</span>
+                    </div>
+                </div>
+            </div>
+            <div class="user-info user-dropdown-trigger" id="userDropdownTrigger">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                <span>王大麻子</span>
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="dropdown-arrow"><polyline points="6 9 12 15 18 9"/></svg>
+                <div class="user-dropdown-menu" id="userDropdownMenu">
+                    <div class="dropdown-item" onclick="goToAdminSpace()">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>
+                        <span>管理员空间</span>
+                    </div>
+                    <div class="dropdown-divider"></div>
+                    <div class="dropdown-item" onclick="handleLogout()">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                        <span>退出登录</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主内容区 -->
+    <div class="main-content">
+        <!-- 面包屑导航 -->
+        <div class="breadcrumb">
+            <a href="ai-workspace.html">工作台</a>
+            <span class="separator">/</span>
+            <a href="ai-workspace.html">数据管理</a>
+            <span class="separator">/</span>
+            <span class="current" id="breadcrumbTitle">上传审批单</span>
+        </div>
+
+        <!-- 审批单卡片 -->
+        <div class="approval-card">
+            <!-- 审批单标题区 -->
+            <div class="approval-header">
+                <div class="approval-title" id="approvalTitle">数据管理-上传-审批单</div>
+                <div class="approval-actions">
+                    <button class="btn" id="btnRevoke" onclick="handleRevoke()">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+                        撤回
+                    </button>
+                    <button class="btn btn-danger" id="btnAbandon" onclick="handleAbandon()">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+                        废弃
+                    </button>
+                </div>
+            </div>
+
+            <!-- 提交人信息 -->
+            <div class="submitter-section">
+                <div class="section-title">提交人信息</div>
+                <div class="submitter-info">
+                    <div class="submitter-field">
+                        <span class="label">提交人：</span>
+                        <span class="value">王大麻子 (wangdamazi)</span>
+                    </div>
+                    <div class="submitter-field">
+                        <span class="label">提交时间：</span>
+                        <span class="value" id="submitTime">--</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 申请内容 -->
+            <div class="apply-content-section">
+                <div class="section-title">申请内容</div>
+                <div class="apply-form">
+                    <div class="form-group">
+                        <span class="form-label">上传位置</span>
+                        <div class="form-value" id="locationValue">--</div>
+                    </div>
+                    <div class="form-group">
+                        <span class="form-label">上传方式</span>
+                        <div class="form-value" id="methodValue">--</div>
+                    </div>
+                    <div class="form-group">
+                        <span class="form-label">文件类型</span>
+                        <div class="form-value" id="fileTypeValue">--</div>
+                    </div>
+                    <div class="form-group" id="gitUrlGroup" style="display:none;">
+                        <span class="form-label">Git Clone地址</span>
+                        <div class="form-value" id="gitUrlValue">--</div>
+                    </div>
+                    <div class="form-group full-width" id="filePathGroup" style="display:none;">
+                        <span class="form-label">本地文件路径</span>
+                        <div class="form-value" id="filePathValue">--</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 流程详情 -->
+            <div class="process-section">
+                <div class="section-title">流程详情</div>
+                <div class="process-flow" id="processFlow">
+                    <!-- 动态生成 -->
+                </div>
+            </div>
+
+            <!-- 审批记录 -->
+            <div class="record-section">
+                <div class="section-title">审批记录</div>
+                <table class="approval-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 80px;">节点</th>
+                            <th style="width: 120px;">节点名称</th>
+                            <th style="width: 140px;">操作人</th>
+                            <th style="width: 100px;">操作</th>
+                            <th>审批意见</th>
+                        </tr>
+                    </thead>
+                    <tbody id="approvalRecords">
+                        <!-- 动态生成 -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ========== URL参数解析 ==========
+        function getUrlParams() {
+            const params = new URLSearchParams(window.location.search);
+            return {
+                location: params.get('location') || 'personal',   // personal/team/public
+                method: params.get('method') || 'local',         // local/git
+                fileType: params.get('fileType') || 'personal',  // personal/team/public
+                filePath: params.get('filePath') || '',
+                gitUrl: params.get('gitUrl') || '',
+                leader: params.get('leader') || '直属领导'
+            };
+        }
+
+        // ========== 全局状态 ==========
+        const params = getUrlParams();
+        let approvalStatus = 'pending'; // pending / approved / rejected / revoked / abandoned
+
+        // ========== 操作类型映射 ==========
+        const locationMap = {
+            'personal': '个人空间',
+            'team': '团队空间',
+            'public': '公共空间'
+        };
+
+        const methodMap = {
+            'local': '本地上传',
+            'git': 'Git Clone'
+        };
+
+        const fileTypeMap = {
+            'personal': '个人文件',
+            'team': '团队文件',
+            'public': '公共文件'
+        };
+
+        // ========== 初始化页面 ==========
+        function initPage() {
+            // 设置提交时间
+            const now = new Date();
+            const timeStr = now.getFullYear() + '-' +
+                String(now.getMonth() + 1).padStart(2, '0') + '-' +
+                String(now.getDate()).padStart(2, '0') + ' ' +
+                String(now.getHours()).padStart(2, '0') + ':' +
+                String(now.getMinutes()).padStart(2, '0') + ':' +
+                String(now.getSeconds()).padStart(2, '0');
+            document.getElementById('submitTime').textContent = timeStr;
+
+            // 设置标题
+            const methodLabel = methodMap[params.method] || '上传';
+            document.getElementById('approvalTitle').textContent = '数据管理-' + methodLabel + '-审批单';
+            document.getElementById('breadcrumbTitle').textContent = methodLabel + '审批单';
+            document.title = 'AI管理中台 - ' + methodLabel + '审批单';
+
+            // 设置申请内容
+            document.getElementById('locationValue').textContent = locationMap[params.location] || '--';
+            document.getElementById('methodValue').textContent = methodMap[params.method] || '--';
+            document.getElementById('fileTypeValue').textContent = fileTypeMap[params.fileType] || '--';
+
+            // 根据上传方式显示/隐藏字段
+            if (params.method === 'git') {
+                document.getElementById('gitUrlGroup').style.display = 'flex';
+                document.getElementById('gitUrlValue').textContent = params.gitUrl || '--';
+            } else {
+                document.getElementById('filePathGroup').style.display = 'flex';
+                document.getElementById('filePathValue').textContent = params.filePath || '--';
+            }
+
+            // 渲染流程详情
+            renderProcessFlow();
+
+            // 渲染审批记录
+            renderApprovalRecords();
+        }
+
+        // ========== 渲染流程详情 ==========
+        function renderProcessFlow() {
+            const flowContainer = document.getElementById('processFlow');
+            let nodes = [];
+
+            if (params.location === 'personal') {
+                // 个人空间：开始节点 -> 结束节点
+                nodes = [
+                    { id: 'start', name: '开始节点', type: 'start', assignee: '系统', status: 'completed' },
+                    { id: 'end', name: '结束节点', type: 'end', assignee: '系统', status: 'processing' }
+                ];
+            } else {
+                // 团队空间/公共空间：开始节点 -> 直属领导 -> 数据管理员 -> 结束节点
+                nodes = [
+                    { id: 'start', name: '开始节点', type: 'start', assignee: '系统', status: 'completed' },
+                    { id: 'leader', name: '直属领导审批', type: 'approver', assignee: params.leader, status: 'processing' },
+                    { id: 'admin', name: '数据管理员审批', type: 'approver', assignee: '数据管理员', status: 'pending' },
+                    { id: 'end', name: '结束节点', type: 'end', assignee: '系统', status: 'pending' }
+                ];
+            }
+
+            let html = '';
+            nodes.forEach((node, index) => {
+                // 节点图标
+                const iconClass = node.type === 'start' ? 'start' :
+                                   node.type === 'end' ? 'end' :
+                                   node.status === 'completed' ? 'completed' :
+                                   node.status === 'rejected' ? 'rejected' : 'approver';
+
+                const iconSvg = node.type === 'start'
+                    ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>'
+                    : node.type === 'end'
+                    ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><line x1="9" y1="9" x2="15" y2="15"/><line x1="15" y1="9" x2="9" y2="15"/></svg>'
+                    : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>';
+
+                const statusLabel = node.status === 'completed' ? '已完成' :
+                                    node.status === 'processing' ? '审批中' :
+                                    node.status === 'rejected' ? '已驳回' :
+                                    node.status === 'pending' ? '待处理' : '';
+
+                const statusClass = node.status;
+
+                html += '<div class="process-node">' +
+                    '<div class="node-icon ' + iconClass + '">' + iconSvg + '</div>' +
+                    '<div class="node-name">' + node.name + '</div>' +
+                    '<div class="node-assignee">' + node.assignee + '</div>' +
+                    '<div class="node-status ' + statusClass + '">' + statusLabel + '</div>' +
+                    '</div>';
+
+                // 箭头（最后一个节点不加）
+                if (index < nodes.length - 1) {
+                    html += '<div class="process-arrow">' +
+                        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>' +
+                        '</div>';
+                }
+            });
+
+            flowContainer.innerHTML = html;
+        }
+
+        // ========== 渲染审批记录 ==========
+        function renderApprovalRecords() {
+            const tbody = document.getElementById('approvalRecords');
+            let records = [];
+
+            if (params.location === 'personal') {
+                records = [
+                    { node: '1', nodeName: '开始节点', operator: '系统', action: '提交', comment: '提交人发起申请', status: 'approved' },
+                    { node: '2', nodeName: '结束节点', operator: '--', action: '--', comment: '--', status: 'processing' }
+                ];
+            } else {
+                records = [
+                    { node: '1', nodeName: '开始节点', operator: '系统', action: '提交', comment: '提交人发起申请', status: 'approved' },
+                    { node: '2', nodeName: '直属领导审批', operator: params.leader, action: '--', comment: '--', status: 'processing' },
+                    { node: '3', nodeName: '数据管理员审批', operator: '数据管理员', action: '--', comment: '--', status: 'pending' },
+                    { node: '4', nodeName: '结束节点', operator: '--', action: '--', comment: '--', status: 'pending' }
+                ];
+            }
+
+            let html = '';
+            records.forEach(function(record) {
+                const statusText = record.status === 'approved' ? '已通过' :
+                                   record.status === 'rejected' ? '已驳回' :
+                                   record.status === 'processing' ? '审批中' :
+                                   record.status === 'pending' ? '待处理' :
+                                   record.status === 'revoked' ? '已撤回' :
+                                   record.status === 'abandoned' ? '已废弃' : '--';
+
+                html += '<tr>' +
+                    '<td>' + record.node + '</td>' +
+                    '<td>' + record.nodeName + '</td>' +
+                    '<td>' + record.operator + '</td>' +
+                    '<td><span class="status-tag ' + record.status + '"><span class="dot"></span>' + statusText + '</span></td>' +
+                    '<td>' + record.comment + '</td>' +
+                    '</tr>';
+            });
+
+            tbody.innerHTML = html;
+        }
+
+        // ========== 撤回操作 ==========
+        function handleRevoke() {
+            if (approvalStatus !== 'pending') {
+                showToast('当前状态不允许撤回');
+                return;
+            }
+            if (!confirm('确定要撤回该审批申请吗？')) {
+                return;
+            }
+            approvalStatus = 'revoked';
+            disableButtons();
+            showToast('审批申请已撤回');
+            updateRecordsAfterAction('revoked');
+        }
+
+        // ========== 废弃操作 ==========
+        function handleAbandon() {
+            if (approvalStatus !== 'pending') {
+                showToast('当前状态不允许废弃');
+                return;
+            }
+            if (!confirm('确定要废弃该审批申请吗？废弃后将无法恢复。')) {
+                return;
+            }
+            approvalStatus = 'abandoned';
+            disableButtons();
+            showToast('审批申请已废弃');
+            updateRecordsAfterAction('abandoned');
+        }
+
+        // ========== 操作后更新记录 ==========
+        function updateRecordsAfterAction(action) {
+            const tbody = document.getElementById('approvalRecords');
+            const rows = tbody.querySelectorAll('tr');
+            // 更新第一个"审批中"状态的记录
+            for (let i = 0; i < rows.length; i++) {
+                const statusTag = rows[i].querySelector('.status-tag');
+                if (statusTag && statusTag.classList.contains('processing')) {
+                    const actionLabel = action === 'revoked' ? '已撤回' : '已废弃';
+                    statusTag.className = 'status-tag ' + action;
+                    statusTag.innerHTML = '<span class="dot"></span>' + actionLabel;
+                    // 更新操作人和意见
+                    const cells = rows[i].querySelectorAll('td');
+                    cells[2].textContent = '王大麻子';
+                    cells[3].innerHTML = '<span class="status-tag ' + action + '"><span class="dot"></span>' + actionLabel + '</span>';
+                    cells[4].textContent = action === 'revoked' ? '提交人撤回了申请' : '提交人废弃了申请';
+                    break;
+                }
+            }
+            // 将后续"待处理"状态也更新
+            for (let i = 0; i < rows.length; i++) {
+                const statusTag = rows[i].querySelector('.status-tag');
+                if (statusTag && statusTag.classList.contains('pending')) {
+                    statusTag.className = 'status-tag abandoned';
+                    statusTag.innerHTML = '<span class="dot"></span>已终止';
+                }
+            }
+            // 更新流程节点状态
+            updateProcessNodes(action);
+        }
+
+        // ========== 更新流程节点状态 ==========
+        function updateProcessNodes(action) {
+            const flowContainer = document.getElementById('processFlow');
+            const nodes = flowContainer.querySelectorAll('.process-node');
+            nodes.forEach(function(node) {
+                const statusEl = node.querySelector('.node-status');
+                if (statusEl) {
+                    if (statusEl.classList.contains('processing')) {
+                        statusEl.className = 'node-status ' + action;
+                        statusEl.textContent = action === 'revoked' ? '已撤回' : '已废弃';
+                        const icon = node.querySelector('.node-icon');
+                        icon.className = 'node-icon rejected';
+                    } else if (statusEl.classList.contains('pending')) {
+                        statusEl.className = 'node-status abandoned';
+                        statusEl.textContent = '已终止';
+                    }
+                }
+            });
+        }
+
+        // ========== 禁用按钮 ==========
+        function disableButtons() {
+            document.getElementById('btnRevoke').disabled = true;
+            document.getElementById('btnAbandon').disabled = true;
+        }
+
+        // ========== Toast提示 ==========
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.add('show');
+            setTimeout(function() {
+                toast.classList.remove('show');
+            }, 2500);
+        }
+
+        // ========== 导航相关 ==========
+        function goHome() {
+            window.location.href = 'ai-homepage.html';
+        }
+
+        function switchNav(el, name) {
+            // 当前页面已在工作台
+        }
+
+        function goToAIResearch() {
+            showToast('正在进入AI研究院...');
+        }
+
+        function goToAdminSpace() {
+            showToast('正在进入管理员空间...');
+        }
+
+        function handleLogout() {
+            if (confirm('确定要退出登录吗？')) {
+                showToast('已退出登录');
+            }
+        }
+
+        // ========== 下拉菜单事件 ==========
+        document.addEventListener('DOMContentLoaded', function() {
+            // 空间下拉菜单
+            const spaceTrigger = document.getElementById('spaceDropdownTrigger');
+            spaceTrigger.addEventListener('click', function(e) {
+                e.stopPropagation();
+                this.classList.toggle('active');
+                document.getElementById('userDropdownTrigger').classList.remove('active');
+            });
+
+            // 用户下拉菜单
+            const userTrigger = document.getElementById('userDropdownTrigger');
+            userTrigger.addEventListener('click', function(e) {
+                e.stopPropagation();
+                this.classList.toggle('active');
+                document.getElementById('spaceDropdownTrigger').classList.remove('active');
+            });
+
+            // 点击外部关闭下拉菜单
+            document.addEventListener('click', function() {
+                spaceTrigger.classList.remove('active');
+                userTrigger.classList.remove('active');
+            });
+
+            // 初始化页面
+            initPage();
+        });
+    </script>
+</body>
+</html>

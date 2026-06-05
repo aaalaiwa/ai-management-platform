@@ -1,0 +1,1037 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>资源看板 - AI管理中台</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: #f5f5f5;
+            color: #262626;
+        }
+
+        /* 顶部导航栏 */
+        .header {
+            background-color: #fff;
+            border-bottom: 1px solid #e8e8e8;
+            height: 56px;
+            display: flex;
+            align-items: center;
+            padding: 0 24px;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-right: 40px;
+            cursor: pointer;
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .logo-icon {
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, #1890ff 0%, #096dd9 100%);
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .logo-icon svg {
+            width: 20px;
+            height: 20px;
+            fill: white;
+        }
+
+        .logo-text {
+            font-size: 16px;
+            font-weight: 600;
+            color: #262626;
+        }
+
+        .nav-menu {
+            display: flex;
+            gap: 4px;
+            flex: 1;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 16px;
+            color: #595959;
+            font-size: 14px;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: all 0.2s ease;
+            text-decoration: none;
+            position: relative;
+        }
+
+        .nav-item::after {
+            content: '';
+            position: absolute;
+            bottom: -1px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 2px;
+            background: #1890ff;
+            transition: width 0.2s ease;
+        }
+
+        .nav-item:hover {
+            color: #1890ff;
+        }
+
+        .nav-item.active {
+            color: #1890ff;
+            font-weight: 500;
+        }
+
+        .nav-item.active::after {
+            width: calc(100% - 16px);
+        }
+
+        .nav-item svg {
+            width: 16px;
+            height: 16px;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #595959;
+            font-size: 14px;
+            cursor: pointer;
+            padding: 6px 10px;
+            border-radius: 6px;
+            transition: all 0.2s ease;
+        }
+
+        .user-info:hover {
+            background-color: #f5f5f5;
+        }
+
+        /* 用户下拉菜单 */
+        .user-dropdown-trigger {
+            position: relative;
+        }
+
+        .dropdown-arrow {
+            transition: transform 0.2s ease;
+        }
+
+        .user-dropdown-trigger.active .dropdown-arrow {
+            transform: rotate(180deg);
+        }
+
+        .user-dropdown-menu {
+            position: absolute;
+            top: calc(100% + 8px);
+            right: 0;
+            min-width: 160px;
+            background: #fff;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            padding: 6px 0;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-8px);
+            transition: all 0.2s ease;
+            z-index: 1000;
+        }
+
+        .user-dropdown-trigger.active .user-dropdown-menu {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        .dropdown-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 16px;
+            font-size: 14px;
+            color: #333;
+            cursor: pointer;
+            transition: background 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .dropdown-item:hover {
+            background: #f5f7fa;
+            color: #1677ff;
+        }
+
+        .dropdown-divider {
+            height: 1px;
+            background: #e8e8e8;
+            margin: 6px 0;
+        }
+
+        .user-avatar {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #e6f4ff 0%, #bae0ff 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            color: #1890ff;
+        }
+
+        /* 主内容区 */
+        .main-content {
+            margin-top: 56px;
+            padding: 24px;
+            max-width: 1400px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        /* 页面标题区 */
+        .page-header {
+            background: #fff;
+            border-radius: 8px;
+            padding: 20px 24px;
+            margin-bottom: 16px;
+        }
+
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            color: #595959;
+            font-size: 14px;
+            cursor: pointer;
+            margin-bottom: 12px;
+            transition: color 0.2s ease;
+            text-decoration: none;
+        }
+
+        .back-btn:hover {
+            color: #1890ff;
+        }
+
+        .back-btn svg {
+            width: 16px;
+            height: 16px;
+        }
+
+        .header-top {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+        }
+
+        .header-info {
+            flex: 1;
+        }
+
+        .model-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .model-name {
+            font-size: 20px;
+            font-weight: 600;
+            color: #262626;
+        }
+
+        .model-tag {
+            display: inline-flex;
+            align-items: center;
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .tag-local {
+            background-color: #52c41a;
+            color: #fff;
+        }
+
+        .model-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .model-tag-item {
+            display: inline-flex;
+            align-items: center;
+            padding: 4px 12px;
+            background-color: #f5f5f5;
+            border-radius: 4px;
+            font-size: 12px;
+            color: #8c8c8c;
+        }
+
+        .model-meta {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+            font-size: 13px;
+            color: #8c8c8c;
+        }
+
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .meta-item svg {
+            width: 14px;
+            height: 14px;
+            stroke: currentColor;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 12px;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 16px;
+            border-radius: 4px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-decoration: none;
+            border: none;
+        }
+
+        .btn svg {
+            width: 16px;
+            height: 16px;
+        }
+
+        .btn-primary {
+            background: #1890ff;
+            color: #fff;
+        }
+
+        .btn-primary:hover {
+            background: #096dd9;
+        }
+
+        .btn-secondary {
+            background: #fff;
+            color: #1890ff;
+            border: 1px solid #1890ff;
+        }
+
+        .btn-secondary:hover {
+            background: #e6f4ff;
+        }
+
+        /* 筛选控制栏 */
+        .filter-bar {
+            background: #fff;
+            border-radius: 8px;
+            padding: 16px 24px;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .filter-left {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+        }
+
+        .filter-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .filter-label {
+            font-size: 14px;
+            color: #595959;
+        }
+
+        .filter-value {
+            font-size: 14px;
+            color: #262626;
+            font-weight: 500;
+        }
+
+        .filter-select {
+            padding: 6px 28px 6px 12px;
+            border: 1px solid #d9d9d9;
+            border-radius: 4px;
+            font-size: 14px;
+            color: #262626;
+            cursor: pointer;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23595959' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 8px center;
+            outline: none;
+            transition: border-color 0.2s ease;
+        }
+
+        .filter-select:focus {
+            border-color: #1890ff;
+        }
+
+        .filter-right {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .time-tabs {
+            display: flex;
+            gap: 4px;
+            background: #f5f5f5;
+            padding: 4px;
+            border-radius: 6px;
+        }
+
+        .time-tab {
+            padding: 6px 16px;
+            font-size: 14px;
+            color: #595959;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: all 0.2s ease;
+        }
+
+        .time-tab:hover {
+            color: #1890ff;
+        }
+
+        .time-tab.active {
+            background: #1890ff;
+            color: #fff;
+        }
+
+        .refresh-btn {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 16px;
+            border: 1px solid #1890ff;
+            border-radius: 4px;
+            font-size: 14px;
+            color: #1890ff;
+            cursor: pointer;
+            background: #fff;
+            transition: all 0.2s ease;
+        }
+
+        .refresh-btn:hover {
+            background: #e6f4ff;
+        }
+
+        .refresh-btn svg {
+            width: 14px;
+            height: 14px;
+            stroke: currentColor;
+        }
+
+        .refresh-btn.loading svg {
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* 图表网格 */
+        .chart-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+            position: relative;
+        }
+
+        .chart-card {
+            background: #fff;
+            border-radius: 8px;
+            padding: 20px;
+            position: relative;
+        }
+
+        .chart-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+        }
+
+        .chart-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #262626;
+        }
+
+        .chart-config {
+            font-size: 12px;
+            color: #8c8c8c;
+            padding: 4px 8px;
+            background: #f5f5f5;
+            border-radius: 4px;
+        }
+
+        .chart-container {
+            height: 200px;
+            position: relative;
+        }
+
+        .chart-svg {
+            width: 100%;
+            height: 100%;
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            top: 80px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.85);
+            color: #fff;
+            padding: 10px 20px;
+            border-radius: 4px;
+            font-size: 14px;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .toast.show {
+            opacity: 1;
+            visibility: visible;
+        }
+    </style>
+</head>
+<body>
+    <!-- Toast -->
+    <div class="toast" id="toast"></div>
+
+    <!-- 顶部导航栏 -->
+    <header class="header">
+        <a href="ai-management-platform.html" class="logo">
+            <div class="logo-icon">
+                <svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+            </div>
+            <span class="logo-text">AI管理中台</span>
+        </a>
+        <nav class="nav-menu">
+            <a href="ai-homepage.html" class="nav-item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+                首页
+            </a>
+            <a href="ai-management-platform.html" class="nav-item active">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+                模型广场
+            </a>
+            <a href="ai-dataset-plaza.html" class="nav-item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+                数据集广场
+            </a>
+            <a href="ai-workspace.html" class="nav-item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                工作台
+            </a>
+            <a href="ai-management-platform.html" class="nav-item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+                数据看板
+            </a>
+        </nav>
+        <div class="header-right">
+            <div class="user-info user-dropdown-trigger" id="spaceDropdownTrigger">
+                <div class="user-avatar">王</div>
+                <span>王大麻子的空间</span>
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="dropdown-arrow"><polyline points="6 9 12 15 18 9"/></svg>
+                <div class="user-dropdown-menu" id="spaceDropdownMenu">
+                    <div class="dropdown-item" onclick="goToAIResearch()">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+                        <span>AI研究院</span>
+                    </div>
+                </div>
+            </div>
+            <div class="user-info user-dropdown-trigger" id="userDropdownTrigger">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                <span>王大麻子</span>
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="dropdown-arrow"><polyline points="6 9 12 15 18 9"/></svg>
+                <div class="user-dropdown-menu" id="userDropdownMenu">
+                    <div class="dropdown-item" onclick="goToAdminSpace()">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>
+                        <span>管理员空间</span>
+                    </div>
+                    <div class="dropdown-divider"></div>
+                    <div class="dropdown-item" onclick="handleLogout()">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                        <span>退出登录</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主内容区 -->
+    <main class="main-content">
+        <!-- 页面标题区 -->
+        <div class="page-header">
+            <a href="ai-model-detail.html" class="back-btn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+                返回
+            </a>
+            <div class="header-top">
+                <div class="header-info">
+                    <div class="model-title">
+                        <h1 class="model-name">CosyVoice 语音合成</h1>
+                        <span class="model-tag tag-local">本地</span>
+                    </div>
+                    <div class="model-tags">
+                        <span class="model-tag-item">语音合成</span>
+                        <span class="model-tag-item">通用场景</span>
+                    </div>
+                    <div class="model-meta">
+                        <div class="meta-item">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                            <span>朱朱 (zhuz)</span>
+                        </div>
+                        <div class="meta-item">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                            <span>2026-01-19 更新</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="header-actions">
+                    <a href="ai-model-detail.html" class="btn btn-secondary">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/><line x1="20" y1="9" x2="23" y2="9"/><line x1="20" y1="14" x2="23" y2="14"/><line x1="1" y1="9" x2="4" y2="9"/><line x1="1" y1="14" x2="4" y2="14"/></svg>
+                        专卡部署
+                    </a>
+                    <a href="ai-model-detail.html" class="btn btn-primary">立即体验</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- 筛选控制栏 -->
+        <div class="filter-bar">
+            <div class="filter-left">
+                <div class="filter-item">
+                    <span class="filter-label">公共资源池：</span>
+                    <span class="filter-value">public-cosyvoice-tts</span>
+                </div>
+                <div class="filter-item">
+                    <span class="filter-label">集群：</span>
+                    <select class="filter-select">
+                        <option value="ai" selected>AI专用集群 (cls-ai)</option>
+                        <option value="aios">aios集群 (cls-aios)</option>
+                    </select>
+                </div>
+            </div>
+            <div class="filter-right">
+                <div class="time-tabs">
+                    <div class="time-tab active" onclick="selectTime(this, '1h')">近1小时</div>
+                    <div class="time-tab" onclick="selectTime(this, '3h')">近3小时</div>
+                    <div class="time-tab" onclick="selectTime(this, '12h')">近12小时</div>
+                </div>
+                <button class="refresh-btn" id="refreshBtn" onclick="refreshData()">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+                    刷新
+                </button>
+            </div>
+        </div>
+
+        <!-- 图表网格 -->
+        <div class="chart-grid">
+            <!-- CPU -->
+            <div class="chart-card">
+                <div class="chart-header">
+                    <span class="chart-title">CPU</span>
+                    <span class="chart-config">2核</span>
+                </div>
+                <div class="chart-container">
+                    <svg class="chart-svg" id="cpuChart" viewBox="0 0 500 200" preserveAspectRatio="none"></svg>
+                </div>
+            </div>
+
+            <!-- 内存 -->
+            <div class="chart-card">
+                <div class="chart-header">
+                    <span class="chart-title">内存</span>
+                    <span class="chart-config">2GB</span>
+                </div>
+                <div class="chart-container">
+                    <svg class="chart-svg" id="memoryChart" viewBox="0 0 500 200" preserveAspectRatio="none"></svg>
+                </div>
+            </div>
+
+            <!-- 网络带宽 -->
+            <div class="chart-card">
+                <div class="chart-header">
+                    <span class="chart-title">网络带宽</span>
+                    <span class="chart-config">10Gbps</span>
+                </div>
+                <div class="chart-container">
+                    <svg class="chart-svg" id="networkChart" viewBox="0 0 500 200" preserveAspectRatio="none"></svg>
+                </div>
+            </div>
+
+            <!-- GPU -->
+            <div class="chart-card">
+                <div class="chart-header">
+                    <span class="chart-title">GPU</span>
+                    <span class="chart-config">6-中等性能</span>
+                </div>
+                <div class="chart-container">
+                    <svg class="chart-svg" id="gpuChart" viewBox="0 0 500 200" preserveAspectRatio="none"></svg>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // 显示Toast
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.add('show');
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 2000);
+        }
+
+        // 选择时间段
+        function selectTime(el, period) {
+            document.querySelectorAll('.time-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            el.classList.add('active');
+            const periodText = period === '1h' ? '1小时' : period === '3h' ? '3小时' : '12小时';
+            showToast(`已切换至近${periodText}`);
+            refreshChartData();
+        }
+
+        // 刷新数据
+        function refreshData() {
+            const btn = document.getElementById('refreshBtn');
+            btn.classList.add('loading');
+            
+            setTimeout(() => {
+                btn.classList.remove('loading');
+                showToast('数据已刷新');
+                refreshChartData();
+            }, 1000);
+        }
+
+        // 生成随机数据
+        function generateRandomData(length, min, max, spike = false) {
+            const data = [];
+            for (let i = 0; i < length; i++) {
+                const base = (min + max) / 2;
+                const variance = (max - min) / 2;
+                
+                // 添加随机波动
+                let value = base + (Math.random() - 0.5) * variance * 0.6;
+                
+                // 在末端添加峰值
+                if (spike && i >= length - 3) {
+                    value = min + (max - min) * (0.7 + Math.random() * 0.3);
+                }
+                
+                data.push(value);
+            }
+            return data;
+        }
+
+        // 绘制图表 - 使用菱形标记
+        function drawChart(svgId, data, color) {
+            const svg = document.getElementById(svgId);
+            const width = 500;
+            const height = 200;
+            const padding = { top: 20, right: 20, bottom: 30, left: 40 };
+            
+            const chartWidth = width - padding.left - padding.right;
+            const chartHeight = height - padding.top - padding.bottom;
+            
+            const maxVal = 100;
+            const minVal = 0;
+            
+            // 生成Y轴刻度
+            const yTicks = [0, 25, 50, 75, 100];
+            
+            // 生成X轴刻度（时间）
+            const xTicks = ['18:00', '18:15', '18:30', '18:45', '19:00'];
+            
+            const points = data.map((val, i) => {
+                const x = padding.left + (i / (data.length - 1)) * chartWidth;
+                const y = padding.top + chartHeight - ((val - minVal) / (maxVal - minVal)) * chartHeight;
+                return { x, y, val };
+            });
+            
+            const linePath = points.map((p, i) => `${i === 0 ? 'M' : 'L'}${p.x},${p.y}`).join(' ');
+            
+            svg.innerHTML = `
+                <!-- Y轴网格线 -->
+                ${yTicks.map(tick => {
+                    const y = padding.top + chartHeight - (tick / 100) * chartHeight;
+                    return `<line x1="${padding.left}" y1="${y}" x2="${width - padding.right}" y2="${y}" stroke="#e8e8e8" stroke-width="1"/>`;
+                }).join('')}
+                
+                <!-- Y轴 -->
+                <line x1="${padding.left}" y1="${padding.top}" x2="${padding.left}" y2="${height - padding.bottom}" stroke="#d9d9d9" stroke-width="1"/>
+                
+                <!-- X轴 -->
+                <line x1="${padding.left}" y1="${height - padding.bottom}" x2="${width - padding.right}" y2="${height - padding.bottom}" stroke="#d9d9d9" stroke-width="1"/>
+                
+                <!-- Y轴刻度标签 -->
+                ${yTicks.map(tick => {
+                    const y = padding.top + chartHeight - (tick / 100) * chartHeight;
+                    return `<text x="${padding.left - 10}" y="${y + 4}" text-anchor="end" font-size="12" fill="#8c8c8c">${tick}%</text>`;
+                }).join('')}
+                
+                <!-- X轴刻度标签 -->
+                ${xTicks.map((tick, i) => {
+                    const x = padding.left + (i / (xTicks.length - 1)) * chartWidth;
+                    return `<text x="${x}" y="${height - padding.bottom + 20}" text-anchor="middle" font-size="12" fill="#8c8c8c">${tick}</text>`;
+                }).join('')}
+                
+                <!-- 折线 -->
+                <path d="${linePath}" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                
+                <!-- 菱形数据点 -->
+                ${points.map((p, i) => {
+                    const size = 6;
+                    return `<polygon points="${p.x},${p.y - size} ${p.x + size},${p.y} ${p.x},${p.y + size} ${p.x - size},${p.y}" fill="${color}" stroke="#fff" stroke-width="2"/>`;
+                }).join('')}
+            `;
+        }
+
+        // 绘制网络带宽图表
+        function drawNetworkChart(svgId, data) {
+            const svg = document.getElementById(svgId);
+            const width = 500;
+            const height = 200;
+            const padding = { top: 20, right: 20, bottom: 30, left: 50 };
+            
+            const chartWidth = width - padding.left - padding.right;
+            const chartHeight = height - padding.top - padding.bottom;
+            
+            const maxVal = 300;
+            const minVal = 0;
+            
+            // Y轴刻度（带宽值）
+            const yTicks = [0, 100, 200, 300];
+            
+            // X轴刻度（时间）
+            const xTicks = ['18:00', '18:15', '18:30', '18:45', '19:00'];
+            
+            const points = data.map((val, i) => {
+                const x = padding.left + (i / (data.length - 1)) * chartWidth;
+                const y = padding.top + chartHeight - ((val - minVal) / (maxVal - minVal)) * chartHeight;
+                return { x, y, val };
+            });
+            
+            const linePath = points.map((p, i) => `${i === 0 ? 'M' : 'L'}${p.x},${p.y}`).join(' ');
+            
+            svg.innerHTML = `
+                <!-- Y轴网格线 -->
+                ${yTicks.map(tick => {
+                    const y = padding.top + chartHeight - (tick / maxVal) * chartHeight;
+                    return `<line x1="${padding.left}" y1="${y}" x2="${width - padding.right}" y2="${y}" stroke="#e8e8e8" stroke-width="1"/>`;
+                }).join('')}
+                
+                <!-- Y轴 -->
+                <line x1="${padding.left}" y1="${padding.top}" x2="${padding.left}" y2="${height - padding.bottom}" stroke="#d9d9d9" stroke-width="1"/>
+                
+                <!-- X轴 -->
+                <line x1="${padding.left}" y1="${height - padding.bottom}" x2="${width - padding.right}" y2="${height - padding.bottom}" stroke="#d9d9d9" stroke-width="1"/>
+                
+                <!-- Y轴刻度标签 -->
+                ${yTicks.map(tick => {
+                    const y = padding.top + chartHeight - (tick / maxVal) * chartHeight;
+                    return `<text x="${padding.left - 10}" y="${y + 4}" text-anchor="end" font-size="12" fill="#8c8c8c">${tick}</text>`;
+                }).join('')}
+                
+                <!-- X轴刻度标签 -->
+                ${xTicks.map((tick, i) => {
+                    const x = padding.left + (i / (xTicks.length - 1)) * chartWidth;
+                    return `<text x="${x}" y="${height - padding.bottom + 20}" text-anchor="middle" font-size="12" fill="#8c8c8c">${tick}</text>`;
+                }).join('')}
+                
+                <!-- 折线 -->
+                <path d="${linePath}" fill="none" stroke="#1890ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                
+                <!-- 菱形数据点 -->
+                ${points.map((p, i) => {
+                    const size = 6;
+                    return `<polygon points="${p.x},${p.y - size} ${p.x + size},${p.y} ${p.x},${p.y + size} ${p.x - size},${p.y}" fill="#1890ff" stroke="#fff" stroke-width="2"/>`;
+                }).join('')}
+            `;
+        }
+
+        // 刷新图表数据
+        function refreshChartData() {
+            // 生成数据
+            const dataLength = 16;
+            
+            // CPU数据 - 末端峰值
+            const cpuData = [];
+            for (let i = 0; i < dataLength; i++) {
+                if (i < dataLength - 3) {
+                    cpuData.push(30 + Math.random() * 30);
+                } else {
+                    cpuData.push(60 + Math.random() * 30);
+                }
+            }
+            
+            // 内存数据
+            const memoryData = [];
+            for (let i = 0; i < dataLength; i++) {
+                if (i < dataLength - 3) {
+                    memoryData.push(40 + Math.random() * 25);
+                } else {
+                    memoryData.push(70 + Math.random() * 25);
+                }
+            }
+            
+            // 网络带宽数据 - 波动更大
+            const networkData = [];
+            for (let i = 0; i < dataLength; i++) {
+                let val = 80 + Math.random() * 100;
+                // 添加峰值
+                if (i === 6 || i === 10) {
+                    val = 220 + Math.random() * 60;
+                }
+                networkData.push(val);
+            }
+            
+            // GPU数据
+            const gpuData = [];
+            for (let i = 0; i < dataLength; i++) {
+                if (i < dataLength - 3) {
+                    gpuData.push(35 + Math.random() * 30);
+                } else {
+                    gpuData.push(65 + Math.random() * 30);
+                }
+            }
+
+            // 绘制图表
+            drawChart('cpuChart', cpuData, '#1890ff');
+            drawChart('memoryChart', memoryData, '#1890ff');
+            drawNetworkChart('networkChart', networkData);
+            drawChart('gpuChart', gpuData, '#1890ff');
+        }
+
+        // ========== 用户下拉菜单功能 ==========
+
+        // 切换用户下拉菜单
+        function toggleUserDropdown() {
+            const trigger = document.getElementById('userDropdownTrigger');
+            trigger.classList.toggle('active');
+        }
+
+        // 关闭用户下拉菜单
+        function closeUserDropdown() {
+            const trigger = document.getElementById('userDropdownTrigger');
+            trigger.classList.remove('active');
+        }
+
+        // 切换空间下拉菜单
+        function toggleSpaceDropdown() {
+            const trigger = document.getElementById('spaceDropdownTrigger');
+            trigger.classList.toggle('active');
+        }
+
+        // 关闭空间下拉菜单
+        function closeSpaceDropdown() {
+            const trigger = document.getElementById('spaceDropdownTrigger');
+            trigger.classList.remove('active');
+        }
+
+        // 跳转到管理员空间
+        function goToAdminSpace() {
+            showToast('正在进入管理员空间...');
+            closeUserDropdown();
+        }
+
+        // 跳转到AI研究院
+        function goToAIResearch() {
+            showToast('正在进入AI研究院...');
+            closeSpaceDropdown();
+        }
+
+        // 退出登录
+        function handleLogout() {
+            showToast('已退出登录');
+            closeUserDropdown();
+        }
+
+        // 用户下拉菜单点击事件
+        document.getElementById('userDropdownTrigger').addEventListener('click', function(e) {
+            e.stopPropagation();
+            toggleUserDropdown();
+        });
+
+        // 空间下拉菜单点击事件
+        document.getElementById('spaceDropdownTrigger').addEventListener('click', function(e) {
+            e.stopPropagation();
+            toggleSpaceDropdown();
+        });
+
+        // 点击页面其他地方关闭下拉菜单
+        document.addEventListener('click', (e) => {
+            const userDropdown = document.getElementById('userDropdownTrigger');
+            const spaceDropdown = document.getElementById('spaceDropdownTrigger');
+            if (!userDropdown.contains(e.target)) {
+                closeUserDropdown();
+            }
+            if (!spaceDropdown.contains(e.target)) {
+                closeSpaceDropdown();
+            }
+        });
+
+        // 初始化
+        document.addEventListener('DOMContentLoaded', () => {
+            refreshChartData();
+        });
+    </script>
+</body>
+</html>

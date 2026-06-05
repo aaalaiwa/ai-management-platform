@@ -1,0 +1,1522 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI管理中台 - 首页</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: #f5f7fa;
+            color: #333;
+        }
+
+        /* ========== 顶部导航栏 ========== */
+        .header {
+            background-color: #fff;
+            border-bottom: 1px solid #e8e8e8;
+            height: 56px;
+            display: flex;
+            align-items: center;
+            padding: 0 24px;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-right: 40px;
+            cursor: pointer;
+            transition: transform 0.2s ease;
+        }
+
+        .logo:hover {
+            transform: scale(1.02);
+        }
+
+        .logo-icon {
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, #1677ff 0%, #0958d9 100%);
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: box-shadow 0.3s ease;
+        }
+
+        .logo:hover .logo-icon {
+            box-shadow: 0 4px 12px rgba(22, 119, 255, 0.3);
+        }
+
+        .logo-icon svg {
+            width: 20px;
+            height: 20px;
+            fill: white;
+        }
+
+        .logo-text {
+            font-size: 16px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .nav-menu {
+            display: flex;
+            gap: 8px;
+            flex: 1;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 16px;
+            color: #666;
+            font-size: 14px;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .nav-item::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: rgba(22, 119, 255, 0.1);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: width 0.4s ease, height 0.4s ease;
+        }
+
+        .nav-item:hover::before {
+            width: 100%;
+            height: 100%;
+        }
+
+        .nav-item:hover {
+            color: #1677ff;
+            background-color: #f0f5ff;
+            transform: translateY(-1px);
+        }
+
+        .nav-item.active {
+            color: #1677ff;
+            background-color: #e6f4ff;
+            font-weight: 500;
+        }
+
+        .nav-item svg {
+            width: 16px;
+            height: 16px;
+            transition: transform 0.2s ease;
+        }
+
+        .nav-item:hover svg {
+            transform: scale(1.1);
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #666;
+            font-size: 14px;
+            cursor: pointer;
+            padding: 6px 10px;
+            border-radius: 6px;
+            transition: all 0.2s ease;
+        }
+
+        .user-info:hover {
+            background-color: #f5f5f5;
+            color: #1677ff;
+        }
+
+        .user-dropdown-trigger {
+            position: relative;
+        }
+
+        .dropdown-arrow {
+            transition: transform 0.2s ease;
+        }
+
+        .user-dropdown-trigger.active .dropdown-arrow {
+            transform: rotate(180deg);
+        }
+
+        .user-dropdown-menu {
+            position: absolute;
+            top: calc(100% + 8px);
+            right: 0;
+            min-width: 160px;
+            background: #fff;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            padding: 6px 0;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-8px);
+            transition: all 0.2s ease;
+            z-index: 1000;
+        }
+
+        .user-dropdown-trigger.active .user-dropdown-menu {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        .dropdown-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 16px;
+            font-size: 14px;
+            color: #333;
+            cursor: pointer;
+            transition: background 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .dropdown-item:hover {
+            background: #f5f7fa;
+            color: #1677ff;
+        }
+
+        .dropdown-divider {
+            height: 1px;
+            background: #e8e8e8;
+            margin: 6px 0;
+        }
+
+        .user-avatar {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #e6f4ff 0%, #bae0ff 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            color: #1677ff;
+            transition: all 0.3s ease;
+        }
+
+        .user-info:hover .user-avatar {
+            transform: scale(1.1);
+            box-shadow: 0 2px 8px rgba(22, 119, 255, 0.2);
+        }
+
+        /* ========== 主内容区 ========== */
+        .main-container {
+            margin-top: 56px;
+            min-height: calc(100vh - 56px);
+        }
+
+        .home-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 32px 24px 60px;
+        }
+
+        /* ========== 页面标题 ========== */
+        .page-title {
+            text-align: center;
+            font-size: 22px;
+            font-weight: 600;
+            color: #1a1a1a;
+            margin-bottom: 32px;
+            letter-spacing: 1px;
+        }
+
+        /* ========== 推荐模型轮播 ========== */
+        .recommend-section {
+            margin-bottom: 24px;
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+        }
+
+        .section-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #1a1a1a;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .section-title::before {
+            content: '';
+            width: 3px;
+            height: 18px;
+            background: linear-gradient(180deg, #1677ff 0%, #0958d9 100%);
+            border-radius: 2px;
+        }
+
+        .carousel-controls {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .carousel-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            border: 1px solid #d9d9d9;
+            background: #fff;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+            color: #666;
+        }
+
+        .carousel-btn:hover {
+            border-color: #1677ff;
+            color: #1677ff;
+            background: #f0f5ff;
+        }
+
+        .carousel-btn:active {
+            transform: scale(0.95);
+        }
+
+        .carousel-btn svg {
+            width: 14px;
+            height: 14px;
+        }
+
+        .carousel-wrapper {
+            position: relative;
+            overflow: hidden;
+            border-radius: 12px;
+        }
+
+        .carousel-track {
+            display: flex;
+            gap: 16px;
+            transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: grab;
+        }
+
+        .carousel-track:active {
+            cursor: grabbing;
+        }
+
+        .model-card {
+            flex: 0 0 calc(33.333% - 11px);
+            background: #fff;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+            border: 1px solid transparent;
+        }
+
+        .model-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+            border-color: #1677ff;
+        }
+
+        .card-top {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+
+        .card-model-name {
+            font-size: 16px;
+            font-weight: 600;
+            color: #1a1a1a;
+            line-height: 1.4;
+            flex: 1;
+            margin-right: 10px;
+            transition: color 0.2s ease;
+        }
+
+        .model-card:hover .card-model-name {
+            color: #1677ff;
+        }
+
+        .card-source-badge {
+            flex-shrink: 0;
+            padding: 2px 10px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .badge-local {
+            background: #e6f4ff;
+            color: #1677ff;
+            border: 1px solid #bae0ff;
+        }
+
+        .badge-external {
+            background: #fffbe6;
+            color: #d48806;
+            border: 1px solid #ffe58f;
+        }
+
+        .card-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-bottom: 12px;
+        }
+
+        .card-tag {
+            padding: 2px 8px;
+            background-color: #f5f5f5;
+            border-radius: 4px;
+            font-size: 12px;
+            color: #666;
+            transition: all 0.2s ease;
+        }
+
+        .model-card:hover .card-tag {
+            background-color: #f0f5ff;
+            color: #1677ff;
+        }
+
+        .card-desc {
+            font-size: 13px;
+            color: #888;
+            line-height: 1.6;
+            margin-bottom: 16px;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .card-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-top: 12px;
+            border-top: 1px solid #f0f0f0;
+        }
+
+        .card-provider {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12px;
+            color: #999;
+        }
+
+        .card-provider-avatar {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #e6f4ff 0%, #bae0ff 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            color: #1677ff;
+            font-weight: 500;
+        }
+
+        .card-update-time {
+            font-size: 12px;
+            color: #bbb;
+        }
+
+        /* 轮播指示器 */
+        .carousel-dots {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 16px;
+        }
+
+        .carousel-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #d9d9d9;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .carousel-dot.active {
+            width: 24px;
+            border-radius: 4px;
+            background: #1677ff;
+        }
+
+        /* ========== 去模型广场 ========== */
+        .go-plaza-link {
+            text-align: center;
+            margin: 28px 0 36px;
+        }
+
+        .go-plaza-link a {
+            color: #1677ff;
+            font-size: 14px;
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .go-plaza-link a:hover {
+            color: #4096ff;
+        }
+
+        .go-plaza-link a svg {
+            width: 14px;
+            height: 14px;
+            transition: transform 0.2s ease;
+        }
+
+        .go-plaza-link a:hover svg {
+            transform: translateX(3px);
+        }
+
+        /* ========== 资讯标签页 ========== */
+        .news-section {
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+            overflow: hidden;
+        }
+
+        .news-tabs {
+            display: flex;
+            border-bottom: 1px solid #f0f0f0;
+            padding: 0 24px;
+            background: #fafbfc;
+        }
+
+        .news-tab {
+            padding: 14px 24px;
+            font-size: 14px;
+            color: #666;
+            cursor: pointer;
+            position: relative;
+            transition: color 0.2s ease;
+            font-weight: 500;
+        }
+
+        .news-tab:hover {
+            color: #1677ff;
+        }
+
+        .news-tab.active {
+            color: #1677ff;
+        }
+
+        .news-tab.active::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 32px;
+            height: 2px;
+            background: #1677ff;
+            border-radius: 1px;
+        }
+
+        .news-content {
+            padding: 20px 24px;
+        }
+
+        .news-panel {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .news-panel.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* ========== 资讯卡片 ========== */
+        .news-card {
+            padding: 16px 0;
+            border-bottom: 1px solid #f5f5f5;
+            transition: background 0.2s ease;
+            cursor: pointer;
+        }
+
+        .news-card:last-child {
+            border-bottom: none;
+        }
+
+        .news-card:hover {
+            background: #fafbff;
+            margin: 0 -24px;
+            padding-left: 24px;
+            padding-right: 24px;
+        }
+
+        .news-card-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 8px;
+        }
+
+        .news-source-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .news-source-platform {
+            background: #e6f4ff;
+            color: #1677ff;
+        }
+
+        .news-source-industry {
+            background: #f6ffed;
+            color: #52c41a;
+        }
+
+        .news-source-agent {
+            background: #fff2e8;
+            color: #fa541c;
+        }
+
+        .news-update-time {
+            font-size: 12px;
+            color: #bbb;
+        }
+
+        .news-title {
+            font-size: 15px;
+            font-weight: 500;
+            color: #1a1a1a;
+            margin-bottom: 8px;
+            line-height: 1.5;
+            transition: color 0.2s ease;
+        }
+
+        .news-card:hover .news-title {
+            color: #1677ff;
+        }
+
+        .news-summary {
+            font-size: 13px;
+            color: #888;
+            line-height: 1.7;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .news-card-with-image {
+            display: flex;
+            gap: 16px;
+        }
+
+        .news-card-with-image .news-text {
+            flex: 1;
+        }
+
+        .news-card-image {
+            width: 200px;
+            height: 120px;
+            border-radius: 8px;
+            object-fit: cover;
+            flex-shrink: 0;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .news-detail-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            color: #1677ff;
+            font-size: 13px;
+            margin-top: 8px;
+            text-decoration: none;
+            transition: all 0.2s ease;
+        }
+
+        .news-detail-link:hover {
+            color: #4096ff;
+        }
+
+        .news-detail-link svg {
+            width: 12px;
+            height: 12px;
+            transition: transform 0.2s ease;
+        }
+
+        .news-detail-link:hover svg {
+            transform: translateX(3px);
+        }
+
+        /* ========== 模型榜单 ========== */
+        .leaderboard-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+        }
+
+        .leaderboard-refresh-info {
+            font-size: 12px;
+            color: #bbb;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .leaderboard-refresh-info svg {
+            width: 14px;
+            height: 14px;
+        }
+
+        .leaderboard-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .leaderboard-table thead th {
+            background: #fafbfc;
+            padding: 12px 16px;
+            font-size: 13px;
+            font-weight: 500;
+            color: #666;
+            text-align: left;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .leaderboard-table thead th:first-child {
+            border-radius: 8px 0 0 0;
+        }
+
+        .leaderboard-table thead th:last-child {
+            border-radius: 0 8px 0 0;
+        }
+
+        .leaderboard-table tbody td {
+            padding: 12px 16px;
+            font-size: 13px;
+            color: #333;
+            border-bottom: 1px solid #f5f5f5;
+            transition: background 0.2s ease;
+        }
+
+        .leaderboard-table tbody tr:hover td {
+            background: #f0f5ff;
+        }
+
+        .leaderboard-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .rank-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .rank-1 {
+            background: linear-gradient(135deg, #ffd700 0%, #ffaa00 100%);
+            color: #fff;
+            box-shadow: 0 2px 6px rgba(255, 170, 0, 0.3);
+        }
+
+        .rank-2 {
+            background: linear-gradient(135deg, #c0c0c0 0%, #a0a0a0 100%);
+            color: #fff;
+            box-shadow: 0 2px 6px rgba(160, 160, 160, 0.3);
+        }
+
+        .rank-3 {
+            background: linear-gradient(135deg, #cd7f32 0%, #b87333 100%);
+            color: #fff;
+            box-shadow: 0 2px 6px rgba(184, 115, 51, 0.3);
+        }
+
+        .rank-normal {
+            background: #f5f5f5;
+            color: #999;
+        }
+
+        .model-name-cell {
+            font-weight: 500;
+            color: #1a1a1a;
+        }
+
+        .elo-score {
+            font-weight: 600;
+            color: #1677ff;
+        }
+
+        .score-bar {
+            width: 80px;
+            height: 6px;
+            background: #f0f0f0;
+            border-radius: 3px;
+            overflow: hidden;
+            display: inline-block;
+            vertical-align: middle;
+            margin-right: 8px;
+        }
+
+        .score-bar-fill {
+            height: 100%;
+            border-radius: 3px;
+            background: linear-gradient(90deg, #1677ff 0%, #4096ff 100%);
+            transition: width 0.6s ease;
+        }
+
+        .win-rate-high {
+            color: #52c41a;
+            font-weight: 500;
+        }
+
+        .win-rate-mid {
+            color: #faad14;
+            font-weight: 500;
+        }
+
+        .org-badge {
+            display: inline-block;
+            padding: 1px 6px;
+            border-radius: 3px;
+            font-size: 11px;
+            background: #f5f5f5;
+            color: #888;
+        }
+
+        /* ========== Toast 提示 ========== */
+        .toast {
+            position: fixed;
+            top: 80px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-20px);
+            background: rgba(0, 0, 0, 0.75);
+            color: #fff;
+            padding: 10px 24px;
+            border-radius: 6px;
+            font-size: 14px;
+            z-index: 10000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+            pointer-events: none;
+        }
+
+        .toast.show {
+            opacity: 1;
+            visibility: visible;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* ========== 响应式 ========== */
+        @media (max-width: 1024px) {
+            .model-card {
+                flex: 0 0 calc(50% - 8px);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .model-card {
+                flex: 0 0 100%;
+            }
+            .home-content {
+                padding: 20px 16px 40px;
+            }
+            .nav-menu {
+                gap: 2px;
+            }
+            .nav-item {
+                padding: 8px 10px;
+                font-size: 13px;
+            }
+            .news-card-with-image {
+                flex-direction: column;
+            }
+            .news-card-image {
+                width: 100%;
+                height: 160px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Toast 提示 -->
+    <div class="toast" id="toast"></div>
+
+    <!-- 顶部导航栏 -->
+    <header class="header">
+        <div class="logo" onclick="goHome()">
+            <div class="logo-icon">
+                <svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+            </div>
+            <span class="logo-text">AI管理中台</span>
+        </div>
+        <nav class="nav-menu">
+            <div class="nav-item active" onclick="switchNav(this, '首页')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                首页
+            </div>
+            <div class="nav-item" onclick="window.location.href='ai-management-platform.html'">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+                模型广场
+            </div>
+            <div class="nav-item" onclick="window.location.href='ai-dataset-plaza.html'">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+                数据集广场
+            </div>
+            <div class="nav-item" onclick="window.location.href='ai-workspace.html'">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                工作台
+            </div>
+            <div class="nav-item" onclick="window.location.href='ai-workspace.html'">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+                数据看板
+            </div>
+        </nav>
+        <div class="header-right">
+            <div class="user-info user-dropdown-trigger" id="spaceDropdownTrigger" onclick="toggleDropdown('spaceDropdownTrigger')">
+                <div class="user-avatar">王</div>
+                <span>王大麻子的空间</span>
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="dropdown-arrow"><polyline points="6 9 12 15 18 9"/></svg>
+                <div class="user-dropdown-menu" id="spaceDropdownMenu">
+                    <div class="dropdown-item" onclick="goToAIResearch()">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+                        <span>AI研究院</span>
+                    </div>
+                </div>
+            </div>
+            <div class="user-info user-dropdown-trigger" id="userDropdownTrigger" onclick="toggleDropdown('userDropdownTrigger')">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                <span>王大麻子</span>
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="dropdown-arrow"><polyline points="6 9 12 15 18 9"/></svg>
+                <div class="user-dropdown-menu" id="userDropdownMenu">
+                    <div class="dropdown-item" onclick="goToAdminSpace()">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>
+                        <span>管理员空间</span>
+                    </div>
+                    <div class="dropdown-divider"></div>
+                    <div class="dropdown-item" onclick="handleLogout()">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                        <span>退出登录</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主内容区 -->
+    <div class="main-container">
+        <div class="home-content">
+
+            <!-- 页面标题 -->
+            <div class="page-title">模型服务开发和管理平台</div>
+
+            <!-- 推荐模型轮播 -->
+            <div class="recommend-section">
+                <div class="section-header">
+                    <div class="section-title">推荐模型</div>
+                    <div class="carousel-controls">
+                        <button class="carousel-btn" onclick="prevSlide()">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+                        </button>
+                        <button class="carousel-btn" onclick="nextSlide()">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+                        </button>
+                    </div>
+                </div>
+                <div class="carousel-wrapper">
+                    <div class="carousel-track" id="carouselTrack">
+                        <!-- 卡片1 -->
+                        <div class="model-card" onclick="goToModel('cosyvoice')">
+                            <div class="card-top">
+                                <div class="card-model-name">CosyVoice 语音合成</div>
+                                <span class="card-source-badge badge-local">本地</span>
+                            </div>
+                            <div class="card-tags">
+                                <span class="card-tag">语音合成</span>
+                                <span class="card-tag">通用场景</span>
+                            </div>
+                            <div class="card-desc">阿里开源的TTS算法，支持多语言、多音色语音合成，音质自然流畅，适用于智能客服、有声读物等场景。</div>
+                            <div class="card-footer">
+                                <div class="card-provider">
+                                    <div class="card-provider-avatar">朱</div>
+                                    <span>朱朱 (zhuz)</span>
+                                </div>
+                                <div class="card-update-time">2026-01-19 更新</div>
+                            </div>
+                        </div>
+                        <!-- 卡片2 -->
+                        <div class="model-card" onclick="goToModel('gpt55')">
+                            <div class="card-top">
+                                <div class="card-model-name">GPT-5.5</div>
+                                <span class="card-source-badge badge-external">外部</span>
+                            </div>
+                            <div class="card-tags">
+                                <span class="card-tag">多模态</span>
+                                <span class="card-tag">Function Call</span>
+                                <span class="card-tag">记忆机制</span>
+                                <span class="card-tag">通用场景</span>
+                            </div>
+                            <div class="card-desc">OpenAI出品的多模态模型，支持图片和文本输入，具备强大的推理能力和工具调用能力。</div>
+                            <div class="card-footer">
+                                <div class="card-provider">
+                                    <div class="card-provider-avatar">张</div>
+                                    <span>张三 (zhangsan)</span>
+                                </div>
+                                <div class="card-update-time">2026-05-15 更新</div>
+                            </div>
+                        </div>
+                        <!-- 卡片3 -->
+                        <div class="model-card" onclick="goToModel('sd-webui')">
+                            <div class="card-top">
+                                <div class="card-model-name">SD-WebUI画图-通用</div>
+                                <span class="card-source-badge badge-local">本地</span>
+                            </div>
+                            <div class="card-tags">
+                                <span class="card-tag">图片生成</span>
+                                <span class="card-tag">本地部署</span>
+                                <span class="card-tag">通用场景</span>
+                            </div>
+                            <div class="card-desc">基于Stable Diffusion的图片生成算法，支持文生图、图生图等多种模式，可自定义模型和LoRA。</div>
+                            <div class="card-footer">
+                                <div class="card-provider">
+                                    <div class="card-provider-avatar">江</div>
+                                    <span>江河 (jianghe)</span>
+                                </div>
+                                <div class="card-update-time">2026-06-19 更新</div>
+                            </div>
+                        </div>
+                        <!-- 卡片4 -->
+                        <div class="model-card" onclick="goToModel('deepseek-r2')">
+                            <div class="card-top">
+                                <div class="card-model-name">DeepSeek-R2</div>
+                                <span class="card-source-badge badge-external">外部</span>
+                            </div>
+                            <div class="card-tags">
+                                <span class="card-tag">代码生成</span>
+                                <span class="card-tag">数学推理</span>
+                                <span class="card-tag">通用场景</span>
+                            </div>
+                            <div class="card-desc">DeepSeek最新推理模型，在数学和代码任务上表现卓越，采用MoE架构，推理效率大幅提升。</div>
+                            <div class="card-footer">
+                                <div class="card-provider">
+                                    <div class="card-provider-avatar">李</div>
+                                    <span>李明 (liming)</span>
+                                </div>
+                                <div class="card-update-time">2026-05-28 更新</div>
+                            </div>
+                        </div>
+                        <!-- 卡片5 -->
+                        <div class="model-card" onclick="goToModel('qwen3-max')">
+                            <div class="card-top">
+                                <div class="card-model-name">Qwen3-Max</div>
+                                <span class="card-source-badge badge-local">本地</span>
+                            </div>
+                            <div class="card-tags">
+                                <span class="card-tag">文本生成</span>
+                                <span class="card-tag">长文本</span>
+                                <span class="card-tag">多语言</span>
+                            </div>
+                            <div class="card-desc">通义千问最新旗舰模型，支持128K长文本上下文，在中文理解和生成任务上表现优异。</div>
+                            <div class="card-footer">
+                                <div class="card-provider">
+                                    <div class="card-provider-avatar">王</div>
+                                    <span>王大麻子 (wangdm)</span>
+                                </div>
+                                <div class="card-update-time">2026-06-01 更新</div>
+                            </div>
+                        </div>
+                        <!-- 卡片6 -->
+                        <div class="model-card" onclick="goToModel('claude4')">
+                            <div class="card-top">
+                                <div class="card-model-name">Claude 4 Opus</div>
+                                <span class="card-source-badge badge-external">外部</span>
+                            </div>
+                            <div class="card-tags">
+                                <span class="card-tag">长文本</span>
+                                <span class="card-tag">安全对齐</span>
+                                <span class="card-tag">通用场景</span>
+                            </div>
+                            <div class="card-desc">Anthropic最新旗舰模型，具备200K上下文窗口，在安全性和指令遵循方面表现突出。</div>
+                            <div class="card-footer">
+                                <div class="card-provider">
+                                    <div class="card-provider-avatar">赵</div>
+                                    <span>赵六 (zhaoliu)</span>
+                                </div>
+                                <div class="card-update-time">2026-05-20 更新</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="carousel-dots" id="carouselDots"></div>
+            </div>
+
+            <!-- 去模型广场 -->
+            <div class="go-plaza-link">
+                <a onclick="goToModelPlaza()">
+                    去模型广场
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+                </a>
+            </div>
+
+            <!-- 资讯区域 -->
+            <div class="news-section">
+                <div class="news-tabs">
+                    <div class="news-tab active" onclick="switchNewsTab(this, 'platform')">平台资讯</div>
+                    <div class="news-tab" onclick="switchNewsTab(this, 'industry')">行业资讯</div>
+                    <div class="news-tab" onclick="switchNewsTab(this, 'leaderboard')">模型榜单</div>
+                </div>
+                <div class="news-content">
+
+                    <!-- 平台资讯 -->
+                    <div class="news-panel active" id="news-platform">
+                        <div class="news-card news-card-with-image">
+                            <div class="news-text">
+                                <div class="news-card-header">
+                                    <span class="news-source-badge news-source-platform">算法管理平台</span>
+                                    <span class="news-update-time">更新时间: 2026-06-04 13:14:00</span>
+                                </div>
+                                <div class="news-title">通义千问VL-Max大模型更新通知</div>
+                                <div class="news-summary">通义千问VL-Max大模型已完成最新版本升级，本次更新主要优化了数学推理和逻辑推理能力，改进了人类偏好对齐效果。新版本在多项基准测试中表现显著提升，建议相关业务团队及时评估并迁移。模型版本：Qwen-VL-Max-2026-06-01，请各使用方关注版本切换提示。</div>
+                                <a class="news-detail-link" onclick="event.stopPropagation()">
+                                    查看详情
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+                                </a>
+                            </div>
+                            <div class="news-card-image" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); display: flex; align-items: center; justify-content: center; color: #fff; font-size: 20px; font-weight: 600; text-shadow: 0 2px 4px rgba(0,0,0,0.2);">
+                                Qwen-VL-Max
+                            </div>
+                        </div>
+
+                        <div class="news-card">
+                            <div class="news-card-header">
+                                <span class="news-source-badge news-source-platform">算法管理平台</span>
+                                <span class="news-update-time">更新时间: 2026-06-03 10:30:00</span>
+                            </div>
+                            <div class="news-title">平台API网关升级维护通知</div>
+                            <div class="news-summary">为提升服务稳定性，平台API网关将于2026年6月5日凌晨2:00-4:00进行升级维护，届时部分API调用可能出现短暂中断，请各业务方提前做好容灾预案。本次升级将优化限流策略和负载均衡机制。</div>
+                        </div>
+
+                        <div class="news-card">
+                            <div class="news-card-header">
+                                <span class="news-source-badge news-source-platform">算法管理平台</span>
+                                <span class="news-update-time">更新时间: 2026-06-02 16:45:00</span>
+                            </div>
+                            <div class="news-title">新增GPU资源池扩容完成</div>
+                            <div class="news-summary">平台已完成新一轮GPU资源扩容，新增A100 80GB GPU 32张，H100 80GB GPU 16张，总显存容量提升至768GB。本次扩容将有效缓解高峰期推理排队问题，提升模型服务响应速度。</div>
+                        </div>
+
+                        <div class="news-card">
+                            <div class="news-card-header">
+                                <span class="news-source-badge news-source-agent">Agent 助手</span>
+                                <span class="news-update-time">更新时间: 2026-06-01 09:00:00</span>
+                            </div>
+                            <div class="news-title">模型微调模块功能更新</div>
+                            <div class="news-summary">模型微调模块新增LoRA和QLoRA微调方式支持，优化了训练参数配置界面，新增训练任务实时监控面板。支持用户自定义超参数搜索空间，自动选择最优配置。</div>
+                        </div>
+
+                        <div class="news-card">
+                            <div class="news-card-header">
+                                <span class="news-source-badge news-source-agent">Agent 助手</span>
+                                <span class="news-update-time">更新时间: 2026-05-30 14:20:00</span>
+                            </div>
+                            <div class="news-title">数据集版本管理功能上线</div>
+                            <div class="news-summary">数据集广场新增版本管理功能，支持数据集的多版本存储、对比和回滚。用户可以查看不同版本间的数据差异，快速定位数据质量问题。</div>
+                        </div>
+                    </div>
+
+                    <!-- 行业资讯 -->
+                    <div class="news-panel" id="news-industry">
+                        <div class="news-card news-card-with-image">
+                            <div class="news-text">
+                                <div class="news-card-header">
+                                    <span class="news-source-badge news-source-industry">Huggingface</span>
+                                    <span class="news-update-time">更新时间: 2026-06-04 11:00:00</span>
+                                </div>
+                                <div class="news-title">Huggingface最新测评：DeepSeek-R2 vs. GPT-5 看看谁是推理之王！</div>
+                                <div class="news-summary">Huggingface发布了最新一期大模型推理能力测评报告，DeepSeek-R2在数学推理和代码生成任务中表现亮眼，与GPT-5形成激烈竞争。报告显示，DeepSeek-R2在MATH基准上达到92.3%的准确率，而GPT-5为91.8%。在HumanEval代码基准上，两者几乎持平。</div>
+                                <a class="news-detail-link" onclick="event.stopPropagation()">
+                                    查看详情
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+                                </a>
+                            </div>
+                            <div class="news-card-image" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); display: flex; align-items: center; justify-content: center; color: #fff; font-size: 16px; font-weight: 600; text-shadow: 0 2px 4px rgba(0,0,0,0.2);">
+                                DeepSeek-R2 vs GPT-5
+                            </div>
+                        </div>
+
+                        <div class="news-card">
+                            <div class="news-card-header">
+                                <span class="news-source-badge news-source-industry">公众号-AI资讯</span>
+                                <span class="news-update-time">更新时间: 2026-06-03 08:30:00</span>
+                            </div>
+                            <div class="news-title">什么是MCP？大模型工具调用的新标准</div>
+                            <div class="news-summary">MCP（Model Context Protocol）是由Anthropic提出的大模型上下文协议，旨在标准化大模型与外部工具、数据源的交互方式。本文详细解读MCP的技术架构、应用场景以及对AI开发生态的影响。</div>
+                        </div>
+
+                        <div class="news-card">
+                            <div class="news-card-header">
+                                <span class="news-source-badge news-source-industry">机器之心</span>
+                                <span class="news-update-time">更新时间: 2026-06-02 15:00:00</span>
+                            </div>
+                            <div class="news-title">斯坦福2026 AI指数报告：中美AI差距缩小至2.7%</div>
+                            <div class="news-summary">斯坦福大学发布的2026年人工智能指数报告显示，在Arena Leaderboard基准测试中，美国顶级模型仅领先中国最佳模型2.7%，远低于2023年两位数的领先优势。报告指出中国在大模型研发方面正在快速追赶。</div>
+                        </div>
+
+                        <div class="news-card">
+                            <div class="news-card-header">
+                                <span class="news-source-badge news-source-agent">Agent 助手</span>
+                                <span class="news-update-time">更新时间: 2026-06-01 10:00:00</span>
+                            </div>
+                            <div class="news-title">Sora 2.0发布：视频生成进入电影级时代</div>
+                            <div class="news-summary">OpenAI发布Sora 2.0视频生成模型，支持4K分辨率、60fps帧率，单次可生成最长2分钟的高质量视频。在物理模拟和场景一致性方面取得重大突破，已有多家影视公司开始采用。</div>
+                        </div>
+
+                        <div class="news-card">
+                            <div class="news-card-header">
+                                <span class="news-source-badge news-source-industry">36氪</span>
+                                <span class="news-update-time">更新时间: 2026-05-31 09:15:00</span>
+                            </div>
+                            <div class="news-title">国内大模型厂商价格战升级，API调用成本再降50%</div>
+                            <div class="news-summary">继DeepSeek和阿里之后，百度、字节跳动等多家大模型厂商相继宣布API价格下调，主流模型推理成本较年初下降超过50%。行业分析认为，价格战将加速大模型在传统行业的落地应用。</div>
+                        </div>
+                    </div>
+
+                    <!-- 模型榜单 -->
+                    <div class="news-panel" id="news-leaderboard">
+                        <div class="leaderboard-header">
+                            <div class="section-title" style="font-size:14px;">Arena LLM Leaderboard</div>
+                            <div class="leaderboard-refresh-info">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+                                每日 8:00 刷新 · 最近更新: 2026-06-04 08:00
+                            </div>
+                        </div>
+                        <table class="leaderboard-table">
+                            <thead>
+                                <tr>
+                                    <th style="width:60px;">排名</th>
+                                    <th>模型名称</th>
+                                    <th style="width:100px;">所属机构</th>
+                                    <th style="width:80px;">Elo评分</th>
+                                    <th style="width:140px;">胜率</th>
+                                    <th style="width:80px;">投票数</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><span class="rank-badge rank-1">1</span></td>
+                                    <td class="model-name-cell">GPT-5.5</td>
+                                    <td><span class="org-badge">OpenAI</span></td>
+                                    <td class="elo-score">1402</td>
+                                    <td><span class="score-bar"><span class="score-bar-fill" style="width:92%"></span></span><span class="win-rate-high">92.3%</span></td>
+                                    <td>18,542</td>
+                                </tr>
+                                <tr>
+                                    <td><span class="rank-badge rank-2">2</span></td>
+                                    <td class="model-name-cell">Claude 4 Opus</td>
+                                    <td><span class="org-badge">Anthropic</span></td>
+                                    <td class="elo-score">1395</td>
+                                    <td><span class="score-bar"><span class="score-bar-fill" style="width:90%"></span></span><span class="win-rate-high">90.8%</span></td>
+                                    <td>15,230</td>
+                                </tr>
+                                <tr>
+                                    <td><span class="rank-badge rank-3">3</span></td>
+                                    <td class="model-name-cell">DeepSeek-R2</td>
+                                    <td><span class="org-badge">DeepSeek</span></td>
+                                    <td class="elo-score">1388</td>
+                                    <td><span class="score-bar"><span class="score-bar-fill" style="width:89%"></span></span><span class="win-rate-high">89.5%</span></td>
+                                    <td>12,876</td>
+                                </tr>
+                                <tr>
+                                    <td><span class="rank-badge rank-normal">4</span></td>
+                                    <td class="model-name-cell">Gemini 2.5 Pro</td>
+                                    <td><span class="org-badge">Google</span></td>
+                                    <td class="elo-score">1376</td>
+                                    <td><span class="score-bar"><span class="score-bar-fill" style="width:87%"></span></span><span class="win-rate-high">87.2%</span></td>
+                                    <td>11,345</td>
+                                </tr>
+                                <tr>
+                                    <td><span class="rank-badge rank-normal">5</span></td>
+                                    <td class="model-name-cell">Qwen3-Max</td>
+                                    <td><span class="org-badge">阿里</span></td>
+                                    <td class="elo-score">1368</td>
+                                    <td><span class="score-bar"><span class="score-bar-fill" style="width:85%"></span></span><span class="win-rate-high">85.6%</span></td>
+                                    <td>9,876</td>
+                                </tr>
+                                <tr>
+                                    <td><span class="rank-badge rank-normal">6</span></td>
+                                    <td class="model-name-cell">Llama 4 Maverick</td>
+                                    <td><span class="org-badge">Meta</span></td>
+                                    <td class="elo-score">1355</td>
+                                    <td><span class="score-bar"><span class="score-bar-fill" style="width:83%"></span></span><span class="win-rate-mid">83.1%</span></td>
+                                    <td>8,654</td>
+                                </tr>
+                                <tr>
+                                    <td><span class="rank-badge rank-normal">7</span></td>
+                                    <td class="model-name-cell">GLM-5</td>
+                                    <td><span class="org-badge">智谱</span></td>
+                                    <td class="elo-score">1342</td>
+                                    <td><span class="score-bar"><span class="score-bar-fill" style="width:80%"></span></span><span class="win-rate-mid">80.4%</span></td>
+                                    <td>7,432</td>
+                                </tr>
+                                <tr>
+                                    <td><span class="rank-badge rank-normal">8</span></td>
+                                    <td class="model-name-cell">Mistral Large 3</td>
+                                    <td><span class="org-badge">Mistral</span></td>
+                                    <td class="elo-score">1335</td>
+                                    <td><span class="score-bar"><span class="score-bar-fill" style="width:78%"></span></span><span class="win-rate-mid">78.9%</span></td>
+                                    <td>6,210</td>
+                                </tr>
+                                <tr>
+                                    <td><span class="rank-badge rank-normal">9</span></td>
+                                    <td class="model-name-cell">Yi-Lightning</td>
+                                    <td><span class="org-badge">零一万物</span></td>
+                                    <td class="elo-score">1328</td>
+                                    <td><span class="score-bar"><span class="score-bar-fill" style="width:76%"></span></span><span class="win-rate-mid">76.5%</span></td>
+                                    <td>5,890</td>
+                                </tr>
+                                <tr>
+                                    <td><span class="rank-badge rank-normal">10</span></td>
+                                    <td class="model-name-cell">Command R+</td>
+                                    <td><span class="org-badge">Cohere</span></td>
+                                    <td class="elo-score">1315</td>
+                                    <td><span class="score-bar"><span class="score-bar-fill" style="width:74%"></span></span><span class="win-rate-mid">74.2%</span></td>
+                                    <td>4,567</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // ========== Toast 提示 ==========
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.add('show');
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 2000);
+        }
+
+        // ========== 导航切换 ==========
+        function switchNav(element, name) {
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            element.classList.add('active');
+            showToast('切换到' + name);
+        }
+
+        // ========== 返回首页 ==========
+        function goHome() {
+            window.location.href = 'ai-homepage.html';
+        }
+
+        // ========== 下拉菜单 ==========
+        function toggleDropdown(triggerId) {
+            const trigger = document.getElementById(triggerId);
+            trigger.classList.toggle('active');
+            // 关闭其他下拉
+            document.querySelectorAll('.user-dropdown-trigger').forEach(item => {
+                if (item.id !== triggerId) item.classList.remove('active');
+            });
+        }
+
+        // 点击空白关闭下拉
+        document.addEventListener('click', function(e) {
+            if (!e.target.closest('.user-dropdown-trigger')) {
+                document.querySelectorAll('.user-dropdown-trigger').forEach(item => {
+                    item.classList.remove('active');
+                });
+            }
+        });
+
+        function goToAIResearch() {
+            showToast('切换到 AI研究院');
+        }
+
+        function goToAdminSpace() {
+            showToast('切换到管理员空间');
+        }
+
+        function handleLogout() {
+            showToast('已退出登录');
+        }
+
+        // ========== 轮播功能 ==========
+        let currentSlide = 0;
+        const cardsPerView = 3;
+        const track = document.getElementById('carouselTrack');
+        const totalCards = track.children.length;
+        const totalSlides = Math.ceil(totalCards / cardsPerView);
+
+        // 初始化指示器
+        function initDots() {
+            const dotsContainer = document.getElementById('carouselDots');
+            for (let i = 0; i < totalSlides; i++) {
+                const dot = document.createElement('div');
+                dot.className = 'carousel-dot' + (i === 0 ? ' active' : '');
+                dot.onclick = () => goToSlide(i);
+                dotsContainer.appendChild(dot);
+            }
+        }
+
+        function updateCarousel() {
+            const cardWidth = track.children[0].offsetWidth + 16; // card width + gap
+            const offset = currentSlide * cardsPerView * cardWidth;
+            track.style.transform = `translateX(-${offset}px)`;
+
+            // 更新指示器
+            document.querySelectorAll('.carousel-dot').forEach((dot, index) => {
+                dot.classList.toggle('active', index === currentSlide);
+            });
+        }
+
+        function nextSlide() {
+            currentSlide = (currentSlide + 1) % totalSlides;
+            updateCarousel();
+        }
+
+        function prevSlide() {
+            currentSlide = (currentSlide - 1 + totalSlides) % totalSlides;
+            updateCarousel();
+        }
+
+        function goToSlide(index) {
+            currentSlide = index;
+            updateCarousel();
+        }
+
+        // 自动轮播
+        let autoPlayInterval = setInterval(nextSlide, 5000);
+
+        // 鼠标悬停暂停
+        track.addEventListener('mouseenter', () => clearInterval(autoPlayInterval));
+        track.addEventListener('mouseleave', () => {
+            autoPlayInterval = setInterval(nextSlide, 5000);
+        });
+
+        // 拖拽滑动
+        let isDragging = false;
+        let startX = 0;
+        let scrollOffset = 0;
+
+        track.addEventListener('mousedown', (e) => {
+            isDragging = true;
+            startX = e.pageX;
+            track.style.transition = 'none';
+            clearInterval(autoPlayInterval);
+        });
+
+        document.addEventListener('mousemove', (e) => {
+            if (!isDragging) return;
+            const diff = e.pageX - startX;
+            const cardWidth = track.children[0].offsetWidth + 16;
+            const baseOffset = currentSlide * cardsPerView * cardWidth;
+            track.style.transform = `translateX(-${baseOffset - diff}px)`;
+        });
+
+        document.addEventListener('mouseup', (e) => {
+            if (!isDragging) return;
+            isDragging = false;
+            track.style.transition = 'transform 0.5s cubic-bezier(0.4, 0, 0.2, 1)';
+            const diff = e.pageX - startX;
+            if (diff < -80) nextSlide();
+            else if (diff > 80) prevSlide();
+            else updateCarousel();
+            autoPlayInterval = setInterval(nextSlide, 5000);
+        });
+
+        // 初始化
+        initDots();
+
+        // 窗口大小变化时重新计算
+        window.addEventListener('resize', () => {
+            updateCarousel();
+        });
+
+        // ========== 资讯标签页切换 ==========
+        function switchNewsTab(tabElement, tabId) {
+            // 更新标签样式
+            document.querySelectorAll('.news-tab').forEach(tab => tab.classList.remove('active'));
+            tabElement.classList.add('active');
+
+            // 切换面板
+            document.querySelectorAll('.news-panel').forEach(panel => panel.classList.remove('active'));
+            document.getElementById('news-' + tabId).classList.add('active');
+        }
+
+        // ========== 跳转模型广场 ==========
+        function goToModelPlaza() {
+            window.location.href = 'ai-management-platform.html';
+        }
+
+        // ========== 跳转模型详情 ==========
+        function goToModel(modelId) {
+            window.location.href = 'ai-model-detail.html?model=' + modelId;
+        }
+    </script>
+
+</body>
+</html>
